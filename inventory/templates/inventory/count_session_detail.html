@@ -1,0 +1,309 @@
+{% extends "inventory/base.html" %}
+
+{% block title %}Count Session #{{ session.id }} | Inventory Tracker{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="page-header-text">
+        <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 6px;">
+            <a href="{% url 'inventory:count_session_list' %}" class="action-link" style="font-size: 13px;">&larr; Back to Count Sessions</a>
+            <span style="color: var(--border-strong);">&bull;</span>
+            <span class="badge badge-{{ session.status|lower }}">{{ session.get_status_display }}</span>
+        </div>
+        <h1>Physical Count #{{ session.id }} &mdash; {{ session.location.name }}</h1>
+        <div class="subtitle">
+            Initiated by <strong>{{ session.created_by.username }}</strong> on {{ session.created_at|date:"M d, Y H:i" }}.
+            {% if not session.location.is_active %}
+                <span class="inactive-badge" style="margin-left: 6px;">Location Inactive</span>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+{% if session.status == 'REJECTED' %}
+    <div style="background: var(--danger-bg); border: 1px solid var(--danger-border); border-left: 4px solid var(--danger); padding: 16px 20px; border-radius: var(--radius-md); margin-bottom: 24px;">
+        <div style="font-weight: 700; color: var(--danger-text); margin-bottom: 4px;">Session Rejected by {{ session.reviewed_by.username }} ({{ session.reviewed_at|date:"M d, Y H:i" }})</div>
+        <p class="session-rejected-text" style="margin: 0; font-size: 13.5px;"><strong>Reason for Rejection:</strong> {{ session.rejection_reason }}</p>
+        <p style="margin: 6px 0 0 0; color: var(--text-secondary); font-size: 12.5px;">No inventory quantities were modified.</p>
+    </div>
+{% elif session.status == 'APPROVED' %}
+    <div style="background: var(--success-bg); border: 1px solid var(--success-border); border-left: 4px solid var(--success); padding: 16px 20px; border-radius: var(--radius-md); margin-bottom: 24px;">
+        <div style="font-weight: 700; color: var(--success-text); margin-bottom: 4px;">Session Approved &amp; Reconciled by {{ session.reviewed_by.username }} ({{ session.reviewed_at|date:"M d, Y H:i" }})</div>
+        <p class="session-approved-text" style="margin: 0; font-size: 13.5px;">All variances have been synchronized into current stock levels via delta-based StockCorrection transactions.</p>
+        {% if session.notes and "Approval notes:" in session.notes %}
+            <p class="session-notes-text" style="margin: 6px 0 0 0; font-size: 12.5px;"><strong>Notes:</strong> {{ session.notes }}</p>
+        {% endif %}
+    </div>
+{% elif session.status == 'SUBMITTED' %}
+    <div style="background: var(--warning-bg); border: 1px solid var(--warning-border); border-left: 4px solid var(--warning); padding: 16px 20px; border-radius: var(--radius-md); margin-bottom: 24px;">
+        <div style="font-weight: 700; color: var(--warning-text); margin-bottom: 4px;">Count Submitted for Administrator Review</div>
+        <p style="margin: 0; color: var(--warning-text); font-size: 13.5px;">
+            Submitted on {{ session.submitted_at|date:"M d, Y H:i" }}. The count quantities are locked from modification pending administrative approval or rejection.
+        </p>
+    </div>
+{% endif %}
+
+{% if has_live_stock_changes and session.status == 'SUBMITTED' %}
+    <div style="background: var(--warning-bg); border: 1px solid var(--warning-border); border-left: 4px solid var(--warning); padding: 16px 20px; border-radius: var(--radius-md); margin-bottom: 24px;">
+        <div style="font-weight: 700; color: var(--warning-text); margin-bottom: 4px;">
+            ⚠️ Live Stock Movements Detected After Count Initiation
+        </div>
+        <p style="margin: 0 0 8px 0; color: var(--warning-text); font-size: 13.5px; line-height: 1.45;">
+            Stock movements occurred at <strong>{{ session.location.name }}</strong> after this physical count session was created. Current live stock quantities differ from the initial snapshot.
+        </p>
+        <p style="margin: 0; color: var(--text-secondary); font-size: 12.5px; line-height: 1.4;">
+            <strong>Delta-Based Reconciliation:</strong> The system will adjust current live stock by the proposed adjustment (Counted Qty &minus; Snapshot Qty), ensuring that legitimate subsequent receipts or issues are preserved. An explicit acknowledgment is required before approval.
+        </p>
+    </div>
+{% endif %}
+
+<!-- Key Metrics Grid -->
+<div class="dashboard-cards" style="margin-bottom: 24px;">
+    <div class="card card-accent-blue">
+        <p>Total Items</p>
+        <h2>{{ lines|length }}</h2>
+    </div>
+    <div class="card">
+        <p>Session Status</p>
+        <h2 style="font-size: 22px; text-transform: uppercase; margin-top: 14px;">{{ session.status }}</h2>
+    </div>
+    <div class="card">
+        <p>Target Location</p>
+        <h2 style="font-size: 19px; margin-top: 14px;">
+            <a href="{% url 'inventory:location_detail' session.location.id %}" class="action-link">
+                {{ session.location.name }}
+            </a>
+        </h2>
+    </div>
+</div>
+
+{% if session.notes and not "Approval notes:" in session.notes %}
+    <div class="panel" style="margin-bottom: 24px; padding: 14px 18px; background: var(--bg-surface-subtle);">
+        <div class="detail-label">Session Initiation Notes</div>
+        <div style="font-size: 13.5px; color: var(--text-main); margin-top: 4px;">{{ session.notes }}</div>
+    </div>
+{% endif %}
+
+<p style="font-size: 12.5px; color: var(--text-secondary); margin-bottom: 14px;">
+    ℹ️ <em>Note: Quantities reflect bulk inventory only. Registered equipment assets are tracked individually in <a href="{% url 'inventory:equipment_list' %}" style="color: var(--primary); text-decoration: none; font-weight: 600;">Equipment Management</a>.</em>
+</p>
+
+{% if can_edit %}
+    <!-- DRAFT MODE: EDIT FORM -->
+    <form method="post" action="{% url 'inventory:count_session_detail' session.id %}">
+        {% csrf_token %}
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Item</th>
+                        <th>Category</th>
+                        <th style="text-align: right;">Snapshot Stock</th>
+                        <th style="width: 150px; text-align: right;">Counted Qty <span style="color: var(--danger);">*</span></th>
+                        <th>Item Notes</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for line in lines %}
+                        <tr>
+                            <td>
+                                <a href="{% url 'inventory:inventory_item_detail' line.item.id %}" class="action-link" style="font-weight: 600;">
+                                    {{ line.item.name }}
+                                </a>
+                                {% if not line.item.is_active %}
+                                    <span class="inactive-badge" style="margin-left: 4px;">Inactive</span>
+                                {% endif %}
+                            </td>
+                            <td>{{ line.item.category.name|default:"&mdash;" }}</td>
+                            <td style="text-align: right; font-weight: 600; color: var(--navy-800);">
+                                {{ line.expected_quantity }}
+                            </td>
+                            <td style="text-align: right;">
+                                <input type="number"
+                                       name="count_{{ line.id }}"
+                                       id="count_{{ line.id }}"
+                                       value="{% if line.counted_quantity is not None %}{{ line.counted_quantity }}{% endif %}"
+                                       min="0"
+                                       step="1"
+                                       placeholder="Enter qty"
+                                       style="width: 120px; text-align: right; padding: 6px 8px; border: 1px solid var(--border-strong); border-radius: var(--radius-sm);">
+                            </td>
+                            <td>
+                                <input type="text"
+                                       name="notes_{{ line.id }}"
+                                       value="{{ line.notes }}"
+                                       placeholder="Notes (shelf, damaged, etc.)"
+                                       style="width: 100%; max-width: 320px; padding: 6px 8px; border: 1px solid var(--border-strong); border-radius: var(--radius-sm); font-size: 12.5px;">
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="5" class="empty">No inventory items were found at this location when the session was created.</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 20px; flex-wrap: wrap; gap: 12px;">
+            <div style="font-size: 12.5px; color: var(--text-secondary);">
+                Save your progress anytime. When all counts are recorded, click <strong>Submit for Review</strong> to lock the count.
+            </div>
+            <div style="display: flex; gap: 10px;">
+                <button type="submit" name="action" value="save_draft" class="btn-outline">
+                    Save Draft
+                </button>
+                <button type="submit" name="action" value="submit_for_review" class="btn-primary" onclick="return confirm('Are you sure you want to submit this count? The count will be locked from further edits.');">
+                    Submit for Review &rarr;
+                </button>
+            </div>
+        </div>
+    </form>
+
+{% else %}
+    <!-- READ-ONLY / AUDIT VIEW -->
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>Item</th>
+                    <th>Category</th>
+                    <th style="text-align: right;">Original Snapshot</th>
+                    <th style="text-align: right;">Physically Counted</th>
+                    <th style="text-align: right;">Current Live Stock</th>
+                    <th style="text-align: right;">Proposed Adjustment</th>
+                    <th>Stock Movement Since Count?</th>
+                    <th>Status</th>
+                    <th>Notes</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for line in lines %}
+                    <tr>
+                        <td>
+                            <a href="{% url 'inventory:inventory_item_detail' line.item.id %}" class="action-link" style="font-weight: 600;">
+                                {{ line.item.name }}
+                            </a>
+                            {% if not line.item.is_active %}
+                                <span class="inactive-badge" style="margin-left: 4px;">Inactive</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ line.item.category.name|default:"&mdash;" }}</td>
+                        <td style="text-align: right; font-weight: 600;">
+                            {{ line.expected_quantity }}
+                        </td>
+                        <td style="text-align: right; font-weight: 600;">
+                            {% if line.counted_quantity is not None %}
+                                {{ line.counted_quantity }}
+                            {% else %}
+                                <span style="color: var(--text-muted);">&mdash;</span>
+                            {% endif %}
+                        </td>
+                        <td style="text-align: right; font-weight: 600; color: var(--navy-800);">
+                            {{ line.live_quantity }}
+                        </td>
+                        <td style="text-align: right;">
+                            {% if line.counted_quantity is not None %}
+                                {% if line.proposed_adjustment > 0 %}
+                                    <span class="badge badge-surplus">+{{ line.proposed_adjustment }}</span>
+                                {% elif line.proposed_adjustment < 0 %}
+                                    <span class="badge badge-deficit">{{ line.proposed_adjustment }}</span>
+                                {% else %}
+                                    <span class="badge badge-exact">0 (No change)</span>
+                                {% endif %}
+                            {% else %}
+                                <span style="color: var(--text-muted);">&mdash;</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if line.stock_changed_since_snapshot %}
+                                <span class="badge badge-stock-movement">
+                                    ⚠️ Movement (Live: {{ line.live_quantity }} vs Snapshot: {{ line.expected_quantity }})
+                                </span>
+                            {% else %}
+                                <span style="color: var(--success); font-size: 12px; font-weight: 600;">
+                                    ✓ Unchanged
+                                </span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if line.counted_quantity is None %}
+                                <span style="color: var(--warning); font-size: 12px; font-weight: 600;">Uncounted</span>
+                            {% elif line.proposed_adjustment == 0 %}
+                                <span style="color: var(--success); font-size: 12px; font-weight: 600;">Balanced</span>
+                            {% else %}
+                                <span style="color: var(--danger); font-size: 12px; font-weight: 600;">Variance Detected</span>
+                            {% endif %}
+                        </td>
+                        <td style="font-size: 12.5px; color: var(--text-secondary);">
+                            {{ line.notes|default:"&mdash;" }}
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="9" class="empty">No lines recorded in this session.</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- REVIEW CONTROLS (ADMINISTRATOR ONLY, WHEN SUBMITTED) -->
+    {% if can_review %}
+        <div class="two-column-responsive-grid">
+            <!-- APPROVAL PANEL -->
+            <div class="panel" style="border-top: 4px solid var(--success);">
+                <h2 style="color: var(--success-text);">Approve &amp; Reconcile Count</h2>
+                <p style="font-size: 13.5px; color: var(--text-secondary); margin-bottom: 16px;">
+                    Approving this count will automatically update system stock by applying proposed adjustments, preserving legitimate interim movements.
+                </p>
+                <form method="post" action="{% url 'inventory:approve_count_session' session.id %}">
+                    {% csrf_token %}
+
+                    {% if has_live_stock_changes %}
+                        <div class="checkbox-field" style="background: rgba(217, 119, 6, 0.12); border: 1px solid var(--warning-border); border-radius: var(--radius-sm); padding: 10px 12px; margin-bottom: 16px;">
+                            <input type="checkbox" name="acknowledge_stock_changes" id="acknowledge_stock_changes" value="1" required>
+                            <label for="acknowledge_stock_changes" style="font-size: 12.5px; font-weight: 600; color: var(--warning-text); margin: 0;">
+                                I acknowledge that stock movements occurred after the count was started and confirm the proposed delta-based reconciliation.
+                            </label>
+                        </div>
+                    {% endif %}
+
+                    <div class="field" style="margin-bottom: 14px;">
+                        <label for="approval_notes">Approval / Reconciliation Notes (Optional)</label>
+                        <textarea name="approval_notes" id="approval_notes" rows="3" placeholder="e.g. Audit verified against physical shelf count."></textarea>
+                    </div>
+                    <button type="submit" class="btn-primary" style="background: var(--success); border-color: var(--success);" onclick="return confirm('Confirm reconciliation? This will atomically update system stock levels for all variance lines.');">
+                        Approve &amp; Reconcile Stock
+                    </button>
+                </form>
+            </div>
+
+            <!-- REJECTION PANEL -->
+            <div class="panel" style="border-top: 4px solid var(--danger);">
+                <h2 style="color: var(--danger-text);">Reject Count Session</h2>
+                <p style="font-size: 13.5px; color: var(--text-secondary); margin-bottom: 16px;">
+                    Rejecting this count leaves all current stock levels untouched. A reason is required for audit compliance.
+                </p>
+                <form method="post" action="{% url 'inventory:reject_count_session' session.id %}">
+                    {% csrf_token %}
+                    <div class="field" style="margin-bottom: 14px;">
+                        <label for="rejection_reason">Reason for Rejection <span style="color: var(--danger);">*</span></label>
+                        <textarea name="rejection_reason" id="rejection_reason" rows="3" required placeholder="State why this count is being rejected (e.g. miscounted section, recount required)."></textarea>
+                    </div>
+                    <button type="submit" class="btn-primary" style="background: var(--danger); border-color: var(--danger);" onclick="return confirm('Are you sure you want to reject this count session? No stock adjustments will be made.');">
+                        Reject Session
+                    </button>
+                </form>
+            </div>
+        </div>
+    {% elif session.status == 'SUBMITTED' %}
+        <div class="panel" style="margin-top: 24px; background: var(--bg-surface-subtle); text-align: center; padding: 20px;">
+            <p style="margin: 0; color: var(--text-secondary); font-size: 14px;">
+                This count session has been submitted and is currently pending review by an Administrator.
+            </p>
+        </div>
+    {% endif %}
+
+{% endif %}
+{% endblock %}

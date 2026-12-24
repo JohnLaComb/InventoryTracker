@@ -1,0 +1,300 @@
+{% extends "inventory/base.html" %}
+
+{% block title %}Transaction History | Inventory Tracker{% endblock %}
+
+{% block content %}
+
+<div class="page-header">
+    <div class="page-header-text">
+        <h1>Stock Transaction History</h1>
+        <p class="subtitle">
+            Complete audit trail of all inventory receipts, issues, transfers, returns, and quantity adjustments across all facilities.
+        </p>
+    </div>
+    <div>
+        <a href="{% url 'inventory:export_transactions_csv' %}{% if filter_querystring %}?{{ filter_querystring }}{% endif %}" class="btn-secondary">
+            Export to CSV
+        </a>
+    </div>
+</div>
+
+<!-- Multi-Field Filter Form -->
+<form method="get" class="filters">
+    <div class="filter-grid">
+        <div class="field">
+            <label for="q">Search Text</label>
+            <input
+                type="text"
+                id="q"
+                name="q"
+                placeholder="Item, username, or reason..."
+                value="{{ search_query }}"
+            >
+        </div>
+
+        <div class="field">
+            <label for="type">Operation Type</label>
+            <select id="type" name="type">
+                <option value="">All transaction types</option>
+                {% for value, label in transaction_types %}
+                    <option
+                        value="{{ value }}"
+                        {% if selected_type == value %}selected{% endif %}
+                    >
+                        {{ label }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="field">
+            <label for="start_date">From Date</label>
+            <input
+                type="date"
+                id="start_date"
+                name="start_date"
+                value="{{ start_date }}"
+            >
+        </div>
+
+        <div class="field">
+            <label for="end_date">To Date</label>
+            <input
+                type="date"
+                id="end_date"
+                name="end_date"
+                value="{{ end_date }}"
+            >
+        </div>
+
+        <div class="field">
+            <label for="item">Specific Item</label>
+            <select id="item" name="item">
+                <option value="">All items</option>
+                {% for itm in items %}
+                    <option
+                        value="{{ itm.id }}"
+                        {% if selected_item == itm.id %}selected{% endif %}
+                    >
+                        {{ itm.name }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="field">
+            <label for="location">Location (Source or Dest)</label>
+            <select id="location" name="location">
+                <option value="">All locations</option>
+                {% for loc in locations %}
+                    <option
+                        value="{{ loc.id }}"
+                        {% if selected_location == loc.id %}selected{% endif %}
+                    >
+                        {{ loc.name }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="field">
+            <label for="user">Performed By</label>
+            <select id="user" name="user">
+                <option value="">All users</option>
+                {% for u in users %}
+                    <option
+                        value="{{ u.id }}"
+                        {% if selected_user == u.id %}selected{% endif %}
+                    >
+                        {{ u.username }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+    </div>
+
+    <!-- Active Filters Summary -->
+    {% if active_filters %}
+        <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; padding-top: 10px; border-top: 1px solid var(--border-subtle);">
+            <span style="font-size: 12px; font-weight: 700; color: var(--text-muted); text-transform: uppercase;">Active Filters:</span>
+            {% for tag in active_filters %}
+                <span class="badge badge-filter" style="font-size: 12px; padding: 3px 8px;">
+                    {{ tag.label }}
+                </span>
+            {% endfor %}
+            <span style="font-size: 13px; color: var(--text-secondary); margin-left: 6px;">
+                ({{ total_matching_count }} match{{ total_matching_count|pluralize:"es" }})
+            </span>
+        </div>
+    {% endif %}
+
+    <div style="display: flex; gap: 8px; align-items: center;">
+        <button type="submit" class="btn">Apply Filters</button>
+        <a href="{% url 'inventory:transaction_history' %}" class="clear-link">
+            Clear Filters
+        </a>
+    </div>
+</form>
+
+<div class="table-container">
+    <table>
+        <thead>
+            <tr>
+                <th>
+                    <a href="?{{ sort_urls.date }}" class="sort-header" title="Sort by date and time">
+                        Date and Time
+                        {% if current_sort == 'date' %}
+                            <span class="sort-indicator">{% if current_dir == 'asc' %}▲{% else %}▼{% endif %}</span>
+                        {% endif %}
+                    </a>
+                </th>
+                <th>
+                    <a href="?{{ sort_urls.item }}" class="sort-header" title="Sort by item name">
+                        Item
+                        {% if current_sort == 'item' %}
+                            <span class="sort-indicator">{% if current_dir == 'asc' %}▲{% else %}▼{% endif %}</span>
+                        {% endif %}
+                    </a>
+                </th>
+                <th>
+                    <a href="?{{ sort_urls.type }}" class="sort-header" title="Sort by operation type">
+                        Operation
+                        {% if current_sort == 'type' %}
+                            <span class="sort-indicator">{% if current_dir == 'asc' %}▲{% else %}▼{% endif %}</span>
+                        {% endif %}
+                    </a>
+                </th>
+                <th>
+                    <a href="?{{ sort_urls.quantity }}" class="sort-header" title="Sort by quantity">
+                        Quantity
+                        {% if current_sort == 'quantity' %}
+                            <span class="sort-indicator">{% if current_dir == 'asc' %}▲{% else %}▼{% endif %}</span>
+                        {% endif %}
+                    </a>
+                </th>
+                <th>Source</th>
+                <th>Destination</th>
+                <th>
+                    <a href="?{{ sort_urls.user }}" class="sort-header" title="Sort by user">
+                        Performed By
+                        {% if current_sort == 'user' %}
+                            <span class="sort-indicator">{% if current_dir == 'asc' %}▲{% else %}▼{% endif %}</span>
+                        {% endif %}
+                    </a>
+                </th>
+                <th>Reason / Notes</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for transaction in transactions %}
+                <tr>
+                    <td>
+                        {{ transaction.timestamp|date:"M j, Y" }}
+                        <div style="font-size: 12px; color: var(--text-muted);">{{ transaction.timestamp|date:"g:i A" }}</div>
+                    </td>
+
+                    <td>
+                        <a href="{% url 'inventory:inventory_item_detail' transaction.item.id %}" class="action-link">
+                            {{ transaction.item.name }}
+                        </a>
+                    </td>
+
+                    <td>
+                        {% if transaction.transaction_type == 'RECEIVE' %}
+                            <span class="badge" style="background: var(--success-bg); color: var(--success-text); border: 1px solid var(--success-border);">
+                                Receive
+                            </span>
+                        {% elif transaction.transaction_type == 'ISSUE' %}
+                            <span class="badge" style="background: var(--warning-bg); color: var(--warning-text); border: 1px solid var(--warning-border);">
+                                Issue
+                            </span>
+                        {% elif transaction.transaction_type == 'TRANSFER' %}
+                            <span class="badge badge-transfer">
+                                Transfer
+                            </span>
+                        {% elif transaction.transaction_type == 'RETURN' %}
+                            <span class="badge badge-return">
+                                Return
+                            </span>
+                        {% elif transaction.transaction_type == 'CORRECTION' %}
+                            <span class="badge badge-correction">
+                                Correction
+                            </span>
+                        {% else %}
+                            <span class="badge badge-correction">
+                                {{ transaction.get_transaction_type_display }}
+                            </span>
+                        {% endif %}
+                    </td>
+
+                    <td><strong>{{ transaction.quantity }}</strong> {{ transaction.item.unit_of_measure }}</td>
+
+                    <td>
+                        {% if transaction.source_location %}
+                            <a href="{% url 'inventory:location_detail' transaction.source_location.id %}" class="action-link" style="color: var(--text-main); font-weight: 500;">
+                                {{ transaction.source_location.name }}
+                            </a>
+                        {% else %}
+                            <span style="color: var(--text-muted);">—</span>
+                        {% endif %}
+                    </td>
+
+                    <td>
+                        {% if transaction.destination_location %}
+                            <a href="{% url 'inventory:location_detail' transaction.destination_location.id %}" class="action-link" style="color: var(--text-main); font-weight: 500;">
+                                {{ transaction.destination_location.name }}
+                            </a>
+                        {% else %}
+                            <span style="color: var(--text-muted);">—</span>
+                        {% endif %}
+                    </td>
+
+                    <td>{{ transaction.performed_by.username }}</td>
+
+                    <td class="reason" style="color: var(--text-secondary);">
+                        {{ transaction.reason }}
+                    </td>
+                </tr>
+            {% empty %}
+                <tr>
+                    <td colspan="8" class="empty-message">
+                        No matching transactions found.
+                    </td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    {% if page_obj.paginator.count > 0 %}
+        <div class="pagination-container">
+            <div class="pagination-info">
+                Showing {{ page_obj.start_index }}–{{ page_obj.end_index }} of {{ page_obj.paginator.count }} transaction{{ page_obj.paginator.count|pluralize }}
+            </div>
+
+            {% if page_obj.paginator.num_pages > 1 %}
+                <div class="pagination-controls">
+                    {% if page_obj.has_previous %}
+                        <a href="?page=1{% if filter_querystring %}&{{ filter_querystring }}{% endif %}">« First</a>
+                        <a href="?page={{ page_obj.previous_page_number }}{% if filter_querystring %}&{{ filter_querystring }}{% endif %}">‹ Prev</a>
+                    {% else %}
+                        <span class="page-disabled">« First</span>
+                        <span class="page-disabled">‹ Prev</span>
+                    {% endif %}
+
+                    <span class="page-current">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+
+                    {% if page_obj.has_next %}
+                        <a href="?page={{ page_obj.next_page_number }}{% if filter_querystring %}&{{ filter_querystring }}{% endif %}">Next ›</a>
+                        <a href="?page={{ page_obj.paginator.num_pages }}{% if filter_querystring %}&{{ filter_querystring }}{% endif %}">Last »</a>
+                    {% else %}
+                        <span class="page-disabled">Next ›</span>
+                        <span class="page-disabled">Last »</span>
+                    {% endif %}
+                </div>
+            {% endif %}
+        </div>
+    {% endif %}
+</div>
+
+{% endblock %}

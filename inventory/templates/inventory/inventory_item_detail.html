@@ -1,0 +1,237 @@
+{% extends "inventory/base.html" %}
+
+{% block title %}{{ item.name }} | Inventory Tracker{% endblock %}
+
+{% block content %}
+<div style="margin-bottom: 16px;">
+    <a href="{% url 'inventory:inventory_list' %}" class="action-link">← Back to Inventory Catalog</a>
+</div>
+
+<div class="page-header">
+    <div class="page-header-text">
+        <h1 style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
+            {{ item.name }}
+            {% if not item.is_active %}
+                <span class="inactive-badge">Inactive</span>
+            {% endif %}
+        </h1>
+        <p class="subtitle">
+            Category: <strong>{{ item.category.name }}</strong> &nbsp;|&nbsp;
+            Total stock across all locations: <strong>{{ total_quantity }} {{ item.unit_of_measure }}</strong>
+        </p>
+    </div>
+
+    <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+        {% if perms.inventory.change_inventoryitem %}
+            <a href="{% url 'inventory:edit_inventory_item' item.id %}" class="btn">
+                Edit Item
+            </a>
+            <form method="post"
+                  action="{% url 'inventory:toggle_inventory_item_active' item.id %}"
+                  style="display: inline;"
+                  onsubmit="return confirm('{% if item.is_active %}Deactivate {{ item.name|escapejs }}? It will be hidden from the active inventory but all stock records will be preserved.{% else %}Reactivate {{ item.name|escapejs }}?{% endif %}')">
+                {% csrf_token %}
+                <button type="submit" class="btn-secondary">
+                    {% if item.is_active %}Deactivate{% else %}Reactivate{% endif %}
+                </button>
+            </form>
+        {% endif %}
+
+        {% if perms.inventory.can_receive_stock and item.is_active %}
+            <a href="{% url 'inventory:receive_stock' %}?item={{ item.id }}" class="btn-receive-action" style="font-size: 13.5px; padding: 8px 14px;">
+                + Receive Stock
+            </a>
+        {% endif %}
+
+        {% if perms.inventory.can_issue_stock and item.is_active %}
+            <a href="{% url 'inventory:issue_stock' %}" class="btn-secondary" style="font-size: 13.5px; padding: 8px 14px;">
+                - Issue Stock
+            </a>
+        {% endif %}
+    </div>
+</div>
+
+<div class="panel">
+    <h2>Item Specifications</h2>
+    <div class="detail-grid">
+        <div class="detail-card">
+            <span class="detail-label">Category</span>
+            <span class="detail-value">{{ item.category.name }}</span>
+        </div>
+        <div class="detail-card">
+            <span class="detail-label">Unit of Measure</span>
+            <span class="detail-value">{{ item.unit_of_measure }}</span>
+        </div>
+        <div class="detail-card">
+            <span class="detail-label">Low-Stock Threshold</span>
+            <span class="detail-value">{{ item.low_stock_threshold }} {{ item.unit_of_measure }}</span>
+        </div>
+        <div class="detail-card">
+            <span class="detail-label">Total Current Stock</span>
+            <span class="detail-value" style="color: var(--primary);">{{ total_quantity }} {{ item.unit_of_measure }}</span>
+        </div>
+        <div class="detail-card">
+            <span class="detail-label">Catalog Status</span>
+            <span class="detail-value">
+                {% if item.is_active %}
+                    <span style="color: var(--success); font-weight: 700;">Active</span>
+                {% else %}
+                    <span style="color: var(--danger); font-style: italic;">Inactive</span>
+                {% endif %}
+            </span>
+        </div>
+    </div>
+    {% if item.description %}
+        <div style="margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--border-subtle);">
+            <span class="detail-label">Description</span>
+            <p style="margin: 6px 0 0 0; color: var(--text-secondary); line-height: 1.6;">{{ item.description }}</p>
+        </div>
+    {% endif %}
+</div>
+
+<div class="panel">
+    <h2>Stock Balances by Location</h2>
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>Location</th>
+                    <th>Location Type</th>
+                    <th>Current Quantity</th>
+                    <th>Threshold</th>
+                    <th>Stock Status</th>
+                    {% if perms.inventory.can_receive_stock and item.is_active %}
+                        <th>Quick Action</th>
+                    {% endif %}
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in location_stock_list %}
+                    <tr>
+                        <td>
+                            {% if perms.inventory.view_location %}
+                                <a href="{% url 'inventory:location_detail' row.location.id %}" class="action-link">
+                                    <strong>{{ row.location.name }}</strong>
+                                </a>
+                            {% else %}
+                                <strong>{{ row.location.name }}</strong>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if row.location.is_central_stockroom %}
+                                <span class="badge-central">Central Stockroom</span>
+                            {% else %}
+                                <span style="color: var(--text-muted); font-size: 13px;">Secondary Location</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if row.is_low_stock %}
+                                <span class="low-stock">{{ row.quantity }} {{ item.unit_of_measure }}</span>
+                            {% else %}
+                                <strong>{{ row.quantity }}</strong> {{ item.unit_of_measure }}
+                            {% endif %}
+                        </td>
+                        <td>{{ item.low_stock_threshold }} {{ item.unit_of_measure }}</td>
+                        <td>
+                            {% if not item.is_active %}
+                                <span class="inactive-label">Inactive</span>
+                            {% elif row.is_low_stock %}
+                                <span class="low-stock">⚠️ Low Stock</span>
+                            {% else %}
+                                <span style="color: var(--success); font-weight: 600;">In Stock</span>
+                            {% endif %}
+                        </td>
+                        {% if perms.inventory.can_receive_stock and item.is_active %}
+                            <td>
+                                <a href="{% url 'inventory:receive_stock' %}?item={{ item.id }}&location={{ row.location.id }}"
+                                   class="btn-receive-action"
+                                   title="Receive stock at {{ row.location.name }}"
+                                >
+                                    + Receive Here
+                                </a>
+                            </td>
+                        {% endif %}
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="6" class="empty">No active locations found in system.</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="panel">
+    <h2>Transaction History</h2>
+    {% if transactions %}
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Date &amp; Time</th>
+                        <th>Operation</th>
+                        <th>Quantity</th>
+                        <th>Source</th>
+                        <th>Destination</th>
+                        <th>Performed By</th>
+                        <th>Reason</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for tx in transactions %}
+                        <tr>
+                            <td>
+                                {{ tx.timestamp|date:"M j, Y" }}
+                                <div style="font-size: 12px; color: var(--text-muted);">{{ tx.timestamp|date:"g:i A" }}</div>
+                            </td>
+                            <td>
+                                <span class="badge badge-correction">
+                                    {{ tx.get_transaction_type_display }}
+                                </span>
+                            </td>
+                            <td><strong>{{ tx.quantity }}</strong> {{ item.unit_of_measure }}</td>
+                            <td>{{ tx.source_location.name|default:"—" }}</td>
+                            <td>{{ tx.destination_location.name|default:"—" }}</td>
+                            <td>{{ tx.performed_by.username }}</td>
+                            <td>{{ tx.reason }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        {% if page_obj.paginator.count > 0 %}
+            <div class="pagination-container">
+                <div class="pagination-info">
+                    Showing {{ page_obj.start_index }}–{{ page_obj.end_index }} of {{ page_obj.paginator.count }} transaction{{ page_obj.paginator.count|pluralize }}
+                </div>
+
+                {% if page_obj.paginator.num_pages > 1 %}
+                    <div class="pagination-controls">
+                        {% if page_obj.has_previous %}
+                            <a href="?page=1">« First</a>
+                            <a href="?page={{ page_obj.previous_page_number }}">‹ Prev</a>
+                        {% else %}
+                            <span class="page-disabled">« First</span>
+                            <span class="page-disabled">‹ Prev</span>
+                        {% endif %}
+
+                        <span class="page-current">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+
+                        {% if page_obj.has_next %}
+                            <a href="?page={{ page_obj.next_page_number }}">Next ›</a>
+                            <a href="?page={{ page_obj.paginator.num_pages }}">Last »</a>
+                        {% else %}
+                            <span class="page-disabled">Next ›</span>
+                            <span class="page-disabled">Last »</span>
+                        {% endif %}
+                    </div>
+                {% endif %}
+            </div>
+        {% endif %}
+    {% else %}
+        <p class="empty">No transactions have been recorded for this item yet.</p>
+    {% endif %}
+</div>
+{% endblock %}

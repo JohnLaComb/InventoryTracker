@@ -1,0 +1,57 @@
+{% extends "inventory/base.html" %}
+
+{% block title %}Start Physical Count | Inventory Tracker{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="page-header-text">
+        <h1>Start Physical Inventory Count</h1>
+        <div class="subtitle">Select a facility to initiate a physical counting cycle and record inventory snapshot lines.</div>
+    </div>
+</div>
+
+<div class="panel" style="max-width: 680px; margin: 0 auto 30px;">
+    <div class="callout-info">
+        <div class="callout-info-title">Two-Person Physical Audit Workflow</div>
+        <p class="callout-info-text">
+            1. <strong>Initiation:</strong> Creates snapshot lines based on current recorded stock at the selected location.<br>
+            2. <strong>Counting:</strong> Staff members enter observed shelf quantities and save progress drafts.<br>
+            3. <strong>Submission:</strong> Staff submits completed counts, locking the session against further edits.<br>
+            4. <strong>Reconciliation:</strong> An Administrator audits discrepancies and approves the session to atomically synchronize stock via correction transactions.
+        </p>
+    </div>
+
+    <form method="post" novalidate>
+        {% csrf_token %}
+
+        {% if form.non_field_errors %}
+            <div class="errorlist nonfield">
+                {{ form.non_field_errors }}
+            </div>
+        {% endif %}
+
+        {% for field in form %}
+            <div class="field" style="margin-bottom: 18px;">
+                <label for="{{ field.id_for_label }}">
+                    {{ field.label }}
+                    {% if field.field.required %}<span style="color: var(--danger); font-weight: bold;">*</span>{% endif %}
+                </label>
+                {{ field }}
+                {% if field.help_text %}
+                    <small style="display: block; margin-top: 4px; color: var(--text-secondary); font-size: 12px;">{{ field.help_text }}</small>
+                {% endif %}
+                {% if field.errors %}
+                    <div class="errorlist">
+                        {{ field.errors }}
+                    </div>
+                {% endif %}
+            </div>
+        {% endfor %}
+
+        <div style="display: flex; gap: 12px; margin-top: 24px; align-items: center;">
+            <button type="submit" class="btn-primary">{{ submit_label|default:"Initiate Count Session" }}</button>
+            <a href="{% url 'inventory:count_session_list' %}" class="btn-outline">Cancel</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

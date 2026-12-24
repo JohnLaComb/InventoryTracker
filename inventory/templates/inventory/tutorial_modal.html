@@ -1,0 +1,552 @@
+<!-- Interactive Role-Based Onboarding Tutorial Modal -->
+<style>
+    /* Floating, non-blocking onboarding guide docked to the bottom-right */
+    .tutorial-overlay {
+        position: fixed;
+        bottom: 24px;
+        right: 24px;
+        z-index: 99000;
+        pointer-events: none;
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+        animation: tutorialSlideUp 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+        margin: 0;
+        padding: 0;
+    }
+
+    @keyframes tutorialSlideUp {
+        from { transform: translateY(20px); opacity: 0; }
+        to { transform: translateY(0); opacity: 1; }
+    }
+
+    .tutorial-card {
+        pointer-events: auto;
+        background: var(--bg-surface);
+        border: 1px solid var(--border-strong);
+        border-radius: var(--radius-xl);
+        box-shadow: 0 16px 36px -4px rgba(0, 0, 0, 0.35), 0 6px 16px rgba(0, 0, 0, 0.15);
+        width: 440px;
+        max-width: calc(100vw - 48px);
+        box-sizing: border-box;
+        overflow: hidden;
+        position: relative;
+        transition: box-shadow 0.2s ease, transform 0.2s ease;
+    }
+
+    [data-theme="dark"] .tutorial-card {
+        background: #111827;
+        border-color: #374151;
+        box-shadow: 0 20px 40px -4px rgba(0, 0, 0, 0.7), 0 8px 20px rgba(0, 0, 0, 0.4);
+    }
+
+    .tutorial-header {
+        padding: 14px 18px 12px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        border-bottom: 1px solid var(--border-subtle);
+        background: var(--bg-surface);
+    }
+
+    .tutorial-header-left {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .tutorial-badge {
+        font-size: 11px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        background: rgba(37, 99, 235, 0.12);
+        color: var(--primary);
+        padding: 3px 9px;
+        border-radius: 9999px;
+    }
+
+    [data-theme="dark"] .tutorial-badge {
+        background: rgba(59, 130, 246, 0.2);
+        color: #93c5fd;
+    }
+
+    .tutorial-step-counter {
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--text-muted);
+    }
+
+    .tutorial-header-actions {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+    }
+
+    .btn-tutorial-icon {
+        background: transparent;
+        border: none;
+        color: var(--text-muted);
+        font-size: 15px;
+        line-height: 1;
+        font-weight: 700;
+        cursor: pointer;
+        padding: 5px 8px;
+        border-radius: var(--radius-sm);
+        transition: all 0.15s ease;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .btn-tutorial-icon:hover {
+        background: var(--bg-surface-subtle);
+        color: var(--text-main);
+    }
+
+    .tutorial-progress-track {
+        width: 100%;
+        height: 4px;
+        background: var(--bg-surface-subtle);
+        position: relative;
+    }
+
+    .tutorial-progress-fill {
+        height: 100%;
+        background: linear-gradient(90deg, #3b82f6, #2563eb);
+        transition: width 0.25s ease;
+    }
+
+    .tutorial-body {
+        padding: 18px 20px;
+    }
+
+    .tutorial-title {
+        font-size: 17px;
+        font-weight: 700;
+        color: var(--navy-900);
+        margin: 0 0 8px;
+        line-height: 1.3;
+    }
+
+    .tutorial-desc {
+        font-size: 13.5px;
+        color: var(--text-secondary);
+        line-height: 1.5;
+        margin: 0 0 14px;
+    }
+
+    .tutorial-tip-box {
+        background: var(--bg-surface-subtle);
+        border: 1px solid var(--border-subtle);
+        border-left: 3px solid #3b82f6;
+        border-radius: var(--radius-md);
+        padding: 10px 14px;
+        display: flex;
+        align-items: flex-start;
+        gap: 8px;
+        font-size: 12.5px;
+        color: var(--text-main);
+        line-height: 1.4;
+    }
+
+    [data-theme="dark"] .tutorial-tip-box {
+        background: rgba(30, 41, 59, 0.5);
+        border-color: #334155;
+        border-left-color: #60a5fa;
+    }
+
+    .tutorial-tip-icon {
+        color: #f59e0b;
+        flex-shrink: 0;
+        margin-top: 1px;
+    }
+
+    .tutorial-footer {
+        padding: 12px 18px;
+        background: var(--bg-surface-subtle);
+        border-top: 1px solid var(--border-subtle);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+    }
+
+    .btn-tutorial-skip {
+        background: transparent;
+        border: none;
+        color: var(--text-muted);
+        font-size: 12.5px;
+        font-weight: 600;
+        cursor: pointer;
+        padding: 6px 8px;
+        border-radius: var(--radius-sm);
+        transition: color 0.15s ease;
+    }
+
+    .btn-tutorial-skip:hover {
+        color: var(--text-main);
+        text-decoration: underline;
+    }
+
+    .tutorial-nav-group {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .btn-tutorial-prev {
+        background: var(--bg-surface);
+        border: 1px solid var(--border-strong);
+        color: var(--text-main);
+        padding: 6px 12px;
+        border-radius: var(--radius-sm);
+        font-size: 12.5px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.15s ease;
+    }
+
+    .btn-tutorial-prev:hover:not(:disabled) {
+        background: var(--bg-surface-subtle);
+    }
+
+    .btn-tutorial-prev:disabled {
+        opacity: 0.4;
+        cursor: not-allowed;
+    }
+
+    .btn-tutorial-next,
+    .btn-tutorial-finish {
+        background: var(--primary);
+        border: 1px solid var(--primary);
+        color: #ffffff;
+        padding: 6px 14px;
+        border-radius: var(--radius-sm);
+        font-size: 12.5px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.15s ease;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .btn-tutorial-next:hover,
+    .btn-tutorial-finish:hover {
+        background: var(--primary-hover);
+    }
+
+    /* Minimized card state */
+    .tutorial-card.is-minimized .tutorial-body,
+    .tutorial-card.is-minimized .tutorial-progress-track,
+    .tutorial-card.is-minimized .tutorial-footer {
+        display: none !important;
+    }
+
+    .tutorial-card.is-minimized {
+        width: auto;
+        min-width: 260px;
+    }
+
+    /* Non-destructive spotlight outline (preserves element layout and flow) */
+    .tutorial-highlight-target {
+        outline: 3px solid #3b82f6 !important;
+        outline-offset: 3px !important;
+        box-shadow: 0 0 0 6px rgba(59, 130, 246, 0.25) !important;
+        transition: outline 0.2s ease, box-shadow 0.2s ease !important;
+    }
+
+    @media (max-width: 768px) {
+        .tutorial-overlay {
+            bottom: 12px;
+            right: 12px;
+            left: 12px;
+            max-width: 100%;
+        }
+
+        .tutorial-card {
+            width: 100%;
+            max-width: 100%;
+        }
+    }
+</style>
+
+<div id="tutorial-modal-overlay" class="tutorial-overlay" style="display: none;" role="region" aria-label="Interactive Onboarding Guide" aria-labelledby="tut-title">
+    <div id="tutorial-card-el" class="tutorial-card">
+        <div class="tutorial-header">
+            <div class="tutorial-header-left">
+                <span id="tut-badge" class="tutorial-badge">Overview</span>
+                <span class="tutorial-step-counter">
+                    Step <span id="tut-curr">1</span> of <span id="tut-total">9</span>
+                </span>
+            </div>
+            <div class="tutorial-header-actions">
+                <button id="tut-btn-min" type="button" class="btn-tutorial-icon" title="Minimize or expand guide" aria-label="Minimize or expand guide">
+                    &minus;
+                </button>
+                <button id="tut-btn-close-x" type="button" class="btn-tutorial-icon" title="Close tutorial" aria-label="Close tutorial">
+                    &times;
+                </button>
+            </div>
+        </div>
+
+        <div class="tutorial-progress-track">
+            <div id="tut-progress-fill" class="tutorial-progress-fill" style="width: 10%;"></div>
+        </div>
+
+        <div class="tutorial-body">
+            <h2 id="tut-title" class="tutorial-title">Welcome to Inventory Tracker</h2>
+            <p id="tut-desc" class="tutorial-desc">
+                Welcome to the inventory system walkthrough.
+            </p>
+            <div id="tut-tip-box" class="tutorial-tip-box">
+                <span class="tutorial-tip-icon" aria-hidden="true">💡</span>
+                <span id="tut-tip-text">Tip text goes here.</span>
+            </div>
+        </div>
+
+        <div class="tutorial-footer">
+            <button id="tut-btn-skip" type="button" class="btn-tutorial-skip">
+                Skip
+            </button>
+            <div class="tutorial-nav-group">
+                <button id="tut-btn-prev" type="button" class="btn-tutorial-prev" disabled>
+                    &larr; Prev
+                </button>
+                <button id="tut-btn-next" type="button" class="btn-tutorial-next">
+                    Next &rarr;
+                </button>
+                <button id="tut-btn-finish" type="button" class="btn-tutorial-finish" style="display: none;">
+                    Finish &rarr;
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+(function() {
+    var overlay = document.getElementById('tutorial-modal-overlay');
+    var cardEl = document.getElementById('tutorial-card-el');
+    if (!overlay || !cardEl) return;
+
+    var isDemoPath = window.location.pathname === '/demo' || window.location.pathname.startsWith('/demo/');
+    var tutorialBaseUrl = isDemoPath ? '/demo/tutorial/' : '/tutorial/';
+
+    var tutSteps = [];
+    var currentIndex = 0;
+    var currentHighlightEl = null;
+    var currentHighlightListener = null;
+    var currentOpenedDropdown = null;
+
+    function getCookie(name) {
+        var cookieValue = null;
+        if (document.cookie && document.cookie !== '') {
+            var cookies = document.cookie.split(';');
+            for (var i = 0; i < cookies.length; i++) {
+                var cookie = cookies[i].trim();
+                if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                    cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                    break;
+                }
+            }
+        }
+        return cookieValue;
+    }
+
+    function clearHighlight() {
+        if (currentHighlightEl) {
+            currentHighlightEl.classList.remove('tutorial-highlight-target');
+            if (currentHighlightListener) {
+                currentHighlightEl.removeEventListener('click', currentHighlightListener);
+                currentHighlightListener = null;
+            }
+            currentHighlightEl = null;
+        }
+        if (currentOpenedDropdown) {
+            currentOpenedDropdown.classList.remove('is-open');
+            var toggle = currentOpenedDropdown.querySelector('.nav-dropdown-toggle');
+            if (toggle) toggle.setAttribute('aria-expanded', 'false');
+            currentOpenedDropdown = null;
+        }
+    }
+
+    function applyHighlight(selector) {
+        clearHighlight();
+        if (!selector) return;
+        try {
+            var el = document.querySelector(selector);
+            if (el) {
+                el.classList.add('tutorial-highlight-target');
+                currentHighlightEl = el;
+
+                // Auto-advance tutorial when user interacts with the requested action element
+                currentHighlightListener = function() {
+                    if (currentIndex < tutSteps.length - 1) {
+                        var nextIdx = currentIndex + 1;
+                        renderStep(nextIdx);
+                        postUpdate('step', nextIdx + 1);
+                    }
+                };
+                el.addEventListener('click', currentHighlightListener);
+
+                // If highlighting a dropdown button, open its menu cleanly
+                var parentDropdown = el.closest('.nav-dropdown');
+                if (parentDropdown) {
+                    parentDropdown.classList.add('is-open');
+                    var toggle = parentDropdown.querySelector('.nav-dropdown-toggle');
+                    if (toggle) toggle.setAttribute('aria-expanded', 'true');
+                    currentOpenedDropdown = parentDropdown;
+                }
+            }
+        } catch (e) {}
+    }
+
+    function renderStep(idx) {
+        if (idx < 0 || idx >= tutSteps.length) return;
+        currentIndex = idx;
+        var s = tutSteps[idx];
+
+        document.getElementById('tut-badge').textContent = s.badge || 'Guide';
+        document.getElementById('tut-curr').textContent = s.step || (idx + 1);
+        document.getElementById('tut-total').textContent = s.total_steps || tutSteps.length;
+        document.getElementById('tut-title').textContent = s.title;
+        document.getElementById('tut-desc').textContent = s.description;
+
+        var tipBox = document.getElementById('tut-tip-box');
+        var tipText = document.getElementById('tut-tip-text');
+        if (s.tip) {
+            tipText.textContent = s.tip;
+            tipBox.style.display = 'flex';
+        } else {
+            tipBox.style.display = 'none';
+        }
+
+        var pct = Math.round(((idx + 1) / tutSteps.length) * 100);
+        document.getElementById('tut-progress-fill').style.width = pct + '%';
+
+        var prevBtn = document.getElementById('tut-btn-prev');
+        var nextBtn = document.getElementById('tut-btn-next');
+        var finishBtn = document.getElementById('tut-btn-finish');
+
+        prevBtn.disabled = (idx === 0);
+
+        if (idx === tutSteps.length - 1) {
+            nextBtn.style.display = 'none';
+            finishBtn.style.display = 'inline-flex';
+        } else {
+            nextBtn.style.display = 'inline-flex';
+            finishBtn.style.display = 'none';
+        }
+
+        applyHighlight(s.highlight);
+    }
+
+    function postUpdate(action, step) {
+        var csrftoken = getCookie('csrftoken');
+        fetch(tutorialBaseUrl + 'update/', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': csrftoken,
+            },
+            body: JSON.stringify({ action: action, step: step }),
+        }).catch(function(e) {});
+    }
+
+    function closeTutorial(action) {
+        clearHighlight();
+        overlay.style.display = 'none';
+        postUpdate(action, 1);
+        currentIndex = 0;
+    }
+
+    // Attach button listeners
+    document.getElementById('tut-btn-next').addEventListener('click', function() {
+        if (currentIndex < tutSteps.length - 1) {
+            renderStep(currentIndex + 1);
+            postUpdate('step', currentIndex + 1);
+        }
+    });
+
+    document.getElementById('tut-btn-prev').addEventListener('click', function() {
+        if (currentIndex > 0) {
+            renderStep(currentIndex - 1);
+            postUpdate('step', currentIndex + 1);
+        }
+    });
+
+    document.getElementById('tut-btn-skip').addEventListener('click', function() {
+        closeTutorial('skip');
+    });
+
+    document.getElementById('tut-btn-close-x').addEventListener('click', function() {
+        closeTutorial('skip');
+    });
+
+    document.getElementById('tut-btn-finish').addEventListener('click', function() {
+        closeTutorial('finish');
+    });
+
+    // Minimize / Expand toggle
+    var minBtn = document.getElementById('tut-btn-min');
+    minBtn.addEventListener('click', function() {
+        var isMin = cardEl.classList.toggle('is-minimized');
+        minBtn.innerHTML = isMin ? '&#43;' : '&minus;';
+    });
+
+    // Keyboard support: Escape to skip, Left to prev, Right to next
+    window.addEventListener('keydown', function(e) {
+        if (overlay.style.display === 'none') return;
+        if (e.key === 'Escape') {
+            closeTutorial('skip');
+        } else if (e.key === 'ArrowRight' && !cardEl.classList.contains('is-minimized')) {
+            document.getElementById('tut-btn-next').click();
+        } else if (e.key === 'ArrowLeft' && !cardEl.classList.contains('is-minimized')) {
+            document.getElementById('tut-btn-prev').click();
+        }
+    });
+
+    // Global tutorial replay triggers
+    document.querySelectorAll('.btn-replay-tutorial').forEach(function(btn) {
+        btn.addEventListener('click', function(e) {
+            e.preventDefault();
+            fetch(tutorialBaseUrl + 'reset/', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': getCookie('csrftoken'),
+                }
+            }).then(function() {
+                return fetch(tutorialBaseUrl + 'status/');
+            })
+            .then(function(r) { return r.json(); })
+            .then(function(data) {
+                if (data.steps && data.steps.length > 0) {
+                    tutSteps = data.steps;
+                    cardEl.classList.remove('is-minimized');
+                    minBtn.innerHTML = '&minus;';
+                    renderStep(0);
+                    overlay.style.display = 'flex';
+                }
+            });
+        });
+    });
+
+    // Check tutorial status on load
+    fetch(tutorialBaseUrl + 'status/')
+        .then(function(r) { return r.json(); })
+        .then(function(data) {
+            if (!data.steps || data.steps.length === 0) return;
+            tutSteps = data.steps;
+
+            // Automatically open if not_started or in_progress
+            if (data.status === 'not_started' || data.status === 'in_progress') {
+                var startStep = Math.max(0, Math.min(data.current_step - 1, data.steps.length - 1));
+                renderStep(startStep);
+                overlay.style.display = 'flex';
+            }
+        }).catch(function(e) {});
+})();
+</script>

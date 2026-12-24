@@ -1,0 +1,146 @@
+{% extends "inventory/base.html" %}
+
+{% block title %}User Management | Inventory Tracker{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="page-header-text">
+        <h1>User Management</h1>
+        <p class="subtitle">
+            Manage user accounts, assign permission roles (Viewer, Staff, Administrator), and activate or deactivate system access.
+        </p>
+    </div>
+    {% if perms.auth.add_user %}
+        <div>
+            <a href="{% url 'inventory:create_user' %}" class="btn">
+                + Add User
+            </a>
+        </div>
+    {% endif %}
+</div>
+
+<!-- Search & Role Filter Panel -->
+<div class="filters">
+    <form method="get" class="filter-form">
+        <div class="filter-grid" style="align-items: end;">
+            <div class="field" style="grid-column: span 1;">
+                <label for="q">Search Users</label>
+                <input type="text" id="q" name="q" value="{{ search_query }}" placeholder="Search username, full name, or email...">
+            </div>
+
+            <div class="field">
+                <label for="role">Filter by Role</label>
+                <select id="role" name="role">
+                    <option value="">All Roles</option>
+                    {% for r in roles %}
+                        <option value="{{ r }}" {% if selected_role == r %}selected{% endif %}>{{ r }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+        </div>
+
+        <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 10px;">
+            <button type="submit" class="btn">Filter</button>
+            {% if search_query or selected_role %}
+                <a href="{% url 'inventory:user_list' %}" class="clear-link" style="margin-left: 0;">Clear</a>
+            {% endif %}
+        </div>
+    </form>
+</div>
+
+<!-- Users Table -->
+<div class="table-container">
+    <table>
+        <thead>
+            <tr>
+                <th>Username</th>
+                <th>Full Name</th>
+                <th>Email</th>
+                <th>Role</th>
+                <th>Status</th>
+                <th>Date Joined</th>
+                {% if perms.auth.change_user %}
+                    <th>Actions</th>
+                {% endif %}
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for u in users %}
+                <tr{% if not u.is_active %} class="inactive-row"{% endif %}>
+                    <td>
+                        <strong>{{ u.username }}</strong>
+                        {% if u.pk == request.user.pk %}
+                            <span class="badge-filter" style="font-size: 11px; padding: 2px 6px; border-radius: var(--radius-sm); margin-left: 4px; font-weight: 700;">(You)</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ u.get_full_name|default:"—" }}</td>
+                    <td>{{ u.email|default:"—" }}</td>
+                    <td>
+                        {% for g in u.groups.all %}
+                            <span class="role-badge role-{{ g.name|lower }}">
+                                {{ g.name }}
+                            </span>
+                        {% empty %}
+                            <span style="color: var(--text-muted); font-size: 13px;">No role assigned</span>
+                        {% endfor %}
+                    </td>
+                    <td>
+                        {% if u.is_active %}
+                            <span style="color: var(--success); font-weight: 700; font-size: 13px;">Active</span>
+                        {% else %}
+                            <span class="inactive-badge">Inactive</span>
+                        {% endif %}
+                    </td>
+                    <td style="font-size: 13px; color: var(--text-secondary);">{{ u.date_joined|date:"M d, Y" }}</td>
+                    {% if perms.auth.change_user %}
+                        <td>
+                            <a href="{% url 'inventory:edit_user' u.id %}" class="action-link">
+                                Edit
+                            </a>
+                            {% if u.pk != request.user.pk %}
+                                &nbsp;·&nbsp;
+                                <form method="post"
+                                      action="{% url 'inventory:toggle_user_active' u.id %}"
+                                      style="display: inline;"
+                                      onsubmit="return confirm('{% if u.is_active %}Deactivate account for {{ u.username }}? They will not be able to log in.{% else %}Reactivate account for {{ u.username }}?{% endif %}')">
+                                    {% csrf_token %}
+                                    <button type="submit" class="inline-action-btn {% if u.is_active %}deactivate-btn{% else %}reactivate-btn{% endif %}">
+                                        {% if u.is_active %}Deactivate{% else %}Reactivate{% endif %}
+                                    </button>
+                                </form>
+                            {% endif %}
+                        </td>
+                    {% endif %}
+                </tr>
+            {% empty %}
+                <tr>
+                    <td colspan="{% if perms.auth.change_user %}7{% else %}6{% endif %}" class="empty-message">
+                        No users found matching the criteria.
+                    </td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    {% if page_obj.paginator.count > 0 %}
+        <div class="pagination-container">
+            <div class="pagination-info">
+                Showing {{ page_obj.start_index }}–{{ page_obj.end_index }} of {{ page_obj.paginator.count }} user{{ page_obj.paginator.count|pluralize }}
+            </div>
+
+            {% if page_obj.paginator.num_pages > 1 %}
+                <div class="pagination-controls">
+                    {% if page_obj.has_previous %}
+                        <a href="?page={{ page_obj.previous_page_number }}{% if search_query %}&q={{ search_query }}{% endif %}{% if selected_role %}&role={{ selected_role }}{% endif %}">‹ Prev</a>
+                    {% endif %}
+                    <span class="page-current">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+                    {% if page_obj.has_next %}
+                        <a href="?page={{ page_obj.next_page_number }}{% if search_query %}&q={{ search_query }}{% endif %}{% if selected_role %}&role={{ selected_role }}{% endif %}">Next ›</a>
+                    {% endif %}
+                </div>
+            {% endif %}
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

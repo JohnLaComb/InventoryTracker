@@ -1,0 +1,273 @@
+{% extends "inventory/base.html" %}
+
+{% block title %}Inventory | Inventory Tracker{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="page-header-text">
+        <h1>Inventory Catalog</h1>
+        <p class="subtitle">
+            Comprehensive overview of stock balances across all locations, replenishment statuses, and catalog items.
+        </p>
+    </div>
+    <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+        <a href="{% url 'inventory:export_inventory_csv' %}{% if filter_querystring %}?{{ filter_querystring }}{% endif %}" class="btn-secondary">
+            Export to CSV
+        </a>
+        {% if perms.inventory.add_inventoryitem %}
+            <a href="{% url 'inventory:import_inventory_csv' %}" class="btn-outline">
+                Import CSV
+            </a>
+            <a href="{% url 'inventory:create_inventory_item' %}" class="btn">
+                + Add Item
+            </a>
+        {% endif %}
+    </div>
+</div>
+
+<form method="get" class="filters">
+    <div class="filter-grid">
+        <div class="field">
+            <label for="search">Search items</label>
+            <input
+                type="text"
+                id="search"
+                name="q"
+                value="{{ search_query }}"
+                placeholder="Search by item name or description..."
+            >
+        </div>
+
+        <div class="field">
+            <label for="category">Category</label>
+            <select id="category" name="category">
+                <option value="">All categories</option>
+                {% for category in categories %}
+                    <option
+                        value="{{ category.id }}"
+                        {% if selected_category == category.id %}selected{% endif %}
+                    >
+                        {{ category.name }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="field">
+            <label for="location">Location</label>
+            <select id="location" name="location">
+                <option value="">All locations</option>
+                {% for location in locations %}
+                    <option
+                        value="{{ location.id }}"
+                        {% if selected_location == location.id %}selected{% endif %}
+                    >
+                        {{ location.name }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+    </div>
+
+    <div style="display: flex; gap: 20px; flex-wrap: wrap; margin-bottom: 14px;">
+        <div class="checkbox-field">
+            <input
+                type="checkbox"
+                id="low_stock"
+                name="low_stock"
+                value="1"
+                {% if low_stock_only %}checked{% endif %}
+            >
+            <label for="low_stock">Show low-stock items only</label>
+        </div>
+
+        {% if can_view_inactive %}
+            <div class="checkbox-field">
+                <input
+                    type="checkbox"
+                    id="show_inactive"
+                    name="show_inactive"
+                    value="1"
+                    {% if show_inactive %}checked{% endif %}
+                >
+                <label for="show_inactive">Show inactive items</label>
+            </div>
+        {% endif %}
+    </div>
+
+    <div style="display: flex; gap: 8px; align-items: center;">
+        <button type="submit" class="btn">Apply Filters</button>
+        <a href="{% url 'inventory:inventory_list' %}" class="clear-link">
+            Clear Filters
+        </a>
+    </div>
+</form>
+
+<div class="table-container">
+    <table>
+        <thead>
+            <tr>
+                <th>
+                    <a href="?{{ sort_urls.name }}" class="sort-header" title="Sort by item name">
+                        Item
+                        {% if current_sort == 'name' %}
+                            <span class="sort-indicator">{% if current_dir == 'asc' %}▲{% else %}▼{% endif %}</span>
+                        {% endif %}
+                    </a>
+                </th>
+                <th>
+                    <a href="?{{ sort_urls.category }}" class="sort-header" title="Sort by category">
+                        Category
+                        {% if current_sort == 'category' %}
+                            <span class="sort-indicator">{% if current_dir == 'asc' %}▲{% else %}▼{% endif %}</span>
+                        {% endif %}
+                    </a>
+                </th>
+                <th>
+                    <a href="?{{ sort_urls.unit }}" class="sort-header" title="Sort by unit of measure">
+                        Unit
+                        {% if current_sort == 'unit' %}
+                            <span class="sort-indicator">{% if current_dir == 'asc' %}▲{% else %}▼{% endif %}</span>
+                        {% endif %}
+                    </a>
+                </th>
+                <th>Location</th>
+                <th>
+                    <a href="?{{ sort_urls.quantity }}" class="sort-header" title="Sort by quantity">
+                        Quantity
+                        {% if current_sort == 'quantity' %}
+                            <span class="sort-indicator">{% if current_dir == 'asc' %}▲{% else %}▼{% endif %}</span>
+                        {% endif %}
+                    </a>
+                </th>
+                <th>Stock Status</th>
+                {% if perms.inventory.change_inventoryitem %}
+                    <th>Actions</th>
+                {% endif %}
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for item in items %}
+                {% for stock in item.display_stock_levels %}
+                    <tr{% if not item.is_active %} class="inactive-row"{% endif %}>
+                        <td>
+                            <a href="{% url 'inventory:inventory_item_detail' item.id %}" class="action-link">
+                                {{ item.name }}
+                            </a>
+                            {% if not item.is_active %}
+                                <span class="inactive-badge">Inactive</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ item.category.name }}</td>
+                        <td>{{ item.unit_of_measure }}</td>
+                        <td>{{ stock.location.name }}</td>
+                        <td><strong>{{ stock.quantity }}</strong></td>
+                        <td>
+                            {% if not item.is_active %}
+                                <span class="inactive-label">Inactive</span>
+                            {% elif stock.quantity <= item.low_stock_threshold %}
+                                <span class="low-stock">⚠️ Low Stock</span>
+                            {% else %}
+                                <span style="color: #059669; font-weight: 600;">In Stock</span>
+                            {% endif %}
+                        </td>
+                        {% if perms.inventory.change_inventoryitem %}
+                            <td>
+                                <a href="{% url 'inventory:edit_inventory_item' item.id %}" class="action-link">
+                                    Edit
+                                </a>
+                                &nbsp;·&nbsp;
+                                <form method="post"
+                                      action="{% url 'inventory:toggle_inventory_item_active' item.id %}"
+                                      style="display: inline;"
+                                      onsubmit="return confirm('{% if item.is_active %}Deactivate {{ item.name|escapejs }}? It will be hidden from the active inventory but all stock records will be preserved.{% else %}Reactivate {{ item.name|escapejs }}?{% endif %}')">
+                                    {% csrf_token %}
+                                    <button type="submit" class="inline-action-btn {% if item.is_active %}deactivate-btn{% else %}reactivate-btn{% endif %}">
+                                        {% if item.is_active %}Deactivate{% else %}Reactivate{% endif %}
+                                    </button>
+                                </form>
+                            </td>
+                        {% endif %}
+                    </tr>
+                {% empty %}
+                    <tr{% if not item.is_active %} class="inactive-row"{% endif %}>
+                        <td>
+                            <a href="{% url 'inventory:inventory_item_detail' item.id %}" class="action-link">
+                                {{ item.name }}
+                            </a>
+                            {% if not item.is_active %}
+                                <span class="inactive-badge">Inactive</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ item.category.name }}</td>
+                        <td>{{ item.unit_of_measure }}</td>
+                        <td><em>Not stocked</em></td>
+                        <td>0</td>
+                        <td>
+                            {% if not item.is_active %}
+                                <span class="inactive-label">Inactive</span>
+                            {% else %}
+                                <span class="low-stock">⚠️ Low Stock</span>
+                            {% endif %}
+                        </td>
+                        {% if perms.inventory.change_inventoryitem %}
+                            <td>
+                                <a href="{% url 'inventory:edit_inventory_item' item.id %}" class="action-link">
+                                    Edit
+                                </a>
+                                &nbsp;·&nbsp;
+                                <form method="post"
+                                      action="{% url 'inventory:toggle_inventory_item_active' item.id %}"
+                                      style="display: inline;"
+                                      onsubmit="return confirm('{% if item.is_active %}Deactivate {{ item.name|escapejs }}? It will be hidden from the active inventory but all stock records will be preserved.{% else %}Reactivate {{ item.name|escapejs }}?{% endif %}')">
+                                    {% csrf_token %}
+                                    <button type="submit" class="inline-action-btn {% if item.is_active %}deactivate-btn{% else %}reactivate-btn{% endif %}">
+                                        {% if item.is_active %}Deactivate{% else %}Reactivate{% endif %}
+                                    </button>
+                                </form>
+                            </td>
+                        {% endif %}
+                    </tr>
+                {% endfor %}
+            {% empty %}
+                <tr>
+                    <td colspan="{% if perms.inventory.change_inventoryitem %}7{% else %}6{% endif %}" class="empty-message">
+                        No inventory items found.
+                    </td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    {% if page_obj.paginator.count > 0 %}
+        <div class="pagination-container">
+            <div class="pagination-info">
+                Showing {{ page_obj.start_index }}–{{ page_obj.end_index }} of {{ page_obj.paginator.count }} item{{ page_obj.paginator.count|pluralize }}
+            </div>
+
+            {% if page_obj.paginator.num_pages > 1 %}
+                <div class="pagination-controls">
+                    {% if page_obj.has_previous %}
+                        <a href="?page=1{% if filter_querystring %}&{{ filter_querystring }}{% endif %}">« First</a>
+                        <a href="?page={{ page_obj.previous_page_number }}{% if filter_querystring %}&{{ filter_querystring }}{% endif %}">‹ Prev</a>
+                    {% else %}
+                        <span class="page-disabled">« First</span>
+                        <span class="page-disabled">‹ Prev</span>
+                    {% endif %}
+
+                    <span class="page-current">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+
+                    {% if page_obj.has_next %}
+                        <a href="?page={{ page_obj.next_page_number }}{% if filter_querystring %}&{{ filter_querystring }}{% endif %}">Next ›</a>
+                        <a href="?page={{ page_obj.paginator.num_pages }}{% if filter_querystring %}&{{ filter_querystring }}{% endif %}">Last »</a>
+                    {% else %}
+                        <span class="page-disabled">Next ›</span>
+                        <span class="page-disabled">Last »</span>
+                    {% endif %}
+                </div>
+            {% endif %}
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

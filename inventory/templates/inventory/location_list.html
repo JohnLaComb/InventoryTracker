@@ -1,0 +1,91 @@
+{% extends "inventory/base.html" %}
+
+{% block title %}Locations | Inventory Tracker{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="page-header-text">
+        <h1>Inventory Locations</h1>
+        <p class="subtitle">
+            Manage central warehouses, supply storage closets, and secondary POS dispensing stations. Click any location for complete on-hand inventory.
+        </p>
+    </div>
+    {% if perms.inventory.add_location %}
+        <div>
+            <a href="{% url 'inventory:create_location' %}" class="btn">
+                + Add Location
+            </a>
+        </div>
+    {% endif %}
+</div>
+
+<div class="table-container">
+    <table>
+        <thead>
+            <tr>
+                <th>Location Name</th>
+                <th>Facility Type</th>
+                <th>Description</th>
+                <th>Different Items</th>
+                <th>Total Units</th>
+                <th>Status</th>
+                {% if perms.inventory.change_location %}
+                    <th>Actions</th>
+                {% endif %}
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for location in locations %}
+                <tr{% if not location.is_active %} class="inactive-row"{% endif %}>
+                    <td>
+                        <a href="{% url 'inventory:location_detail' location.id %}" class="action-link">
+                            <strong>{{ location.name }}</strong>
+                        </a>
+                    </td>
+                    <td>
+                        {% if location.is_central_stockroom %}
+                            <span class="badge-central">Central Stockroom</span>
+                        {% else %}
+                            <span style="color: var(--text-muted); font-size: 13px;">Secondary Location</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ location.description|default:"—" }}</td>
+                    <td>{{ location.item_count|default_if_none:0 }} item{{ location.item_count|default_if_none:0|pluralize }}</td>
+                    <td><strong>{{ location.total_units|default_if_none:0 }}</strong> unit{{ location.total_units|default_if_none:0|pluralize }}</td>
+                    <td>
+                        {% if location.is_active %}
+                            <span style="color: var(--success); font-weight: 700; font-size: 13px;">Active</span>
+                        {% else %}
+                            <span class="inactive-badge">Inactive</span>
+                        {% endif %}
+                    </td>
+                    {% if perms.inventory.change_location %}
+                        <td>
+                            <a href="{% url 'inventory:edit_location' location.id %}" class="action-link">
+                                Edit
+                            </a>
+                            &nbsp;·&nbsp;
+                            <form method="post"
+                                  action="{% url 'inventory:toggle_location_active' location.id %}"
+                                  style="display: inline;"
+                                  onsubmit="return confirm('{% if location.is_active %}Deactivate location {{ location.name|escapejs }}? Inactive locations cannot receive new stock.{% else %}Reactivate location {{ location.name|escapejs }}?{% endif %}')">
+                                {% csrf_token %}
+                                <button type="submit" class="inline-action-btn {% if location.is_active %}deactivate-btn{% else %}reactivate-btn{% endif %}">
+                                    {% if location.is_active %}Deactivate{% else %}Reactivate{% endif %}
+                                </button>
+                            </form>
+                        </td>
+                    {% endif %}
+                </tr>
+            {% empty %}
+                <tr>
+                    <td colspan="{% if perms.inventory.change_location %}7{% else %}6{% endif %}" class="empty-message">
+                        No locations configured in the system.
+                    </td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

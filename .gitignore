@@ -1,0 +1,32 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Database backups & local dumps
+*.backup*
+*.sqlite3.backup*
+db.sqlite3.*
+
+# Isolated demonstration database storage
+data/
+sandboxes/
+
+# Virtual environments
+.venv/
+venv/
+ENV/
+
+# Local environment & secrets
+.env
+local_settings.py
+
+# Editor files
+.vscode/
+*.swp
+*.swo
+
+# Local databases, secrets and editor settings
+*.sqlite3
+.secret_key
+.idea/

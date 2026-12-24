@@ -1,0 +1,116 @@
+{% extends "inventory/base.html" %}
+
+{% block title %}{{ page_title }} | Inventory Tracker{% endblock %}
+
+{% block content %}
+<div style="margin-bottom: 14px;">
+    <a href="{% url 'inventory:equipment_detail' asset.id %}" class="action-link" style="text-decoration: none; font-size: 13.5px; font-weight: 500; color: var(--primary);">
+        &larr; Back to {{ asset.asset_tag }} Details
+    </a>
+</div>
+
+<div class="page-header">
+    <div class="page-header-text">
+        <h1>{{ page_title }}</h1>
+        <p class="subtitle">
+            {% if action_type == "assign" %}
+                Assign this available equipment to an active location, station, or employee custodian.
+            {% elif action_type == "transfer" %}
+                Relocate this equipment to a new department, room, or facility.
+            {% elif action_type == "return" %}
+                Check in this equipment back into storage and assess its condition.
+            {% elif action_type == "damage" %}
+                Report an operational fault or physical damage and route this device to maintenance.
+            {% elif action_type == "repair" %}
+                Record completed maintenance and return this equipment to active availability.
+            {% elif action_type == "replace" %}
+                Swap this damaged device with an available replacement spare in one atomic operation.
+            {% elif action_type == "retire" %}
+                Permanently decommission this equipment asset. Historical logs will be preserved indefinitely.
+            {% elif action_type == "reactivate" %}
+                Bring a previously decommissioned asset back into active operational service.
+            {% endif %}
+        </p>
+    </div>
+</div>
+
+<div class="panel" style="max-width: 680px; margin: 0 auto;">
+    <!-- Asset Summary Header Box -->
+    <div style="display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; background: var(--bg-surface-subtle); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); margin-bottom: 20px; flex-wrap: wrap; gap: 10px;">
+        <div>
+            <div style="font-size: 11px; text-transform: uppercase; font-weight: 700; color: var(--text-secondary); letter-spacing: 0.05em;">Target Equipment</div>
+            <div style="font-size: 16px; font-weight: 700; color: var(--navy-900);">{{ asset.asset_tag }} &mdash; {{ asset.item.name }}</div>
+        </div>
+        <div style="text-align: right;">
+            <div style="font-size: 12px; color: var(--text-secondary);">Current Location: <strong>{{ asset.current_location.name }}</strong></div>
+            <div style="font-size: 12px; color: var(--text-secondary);">Current Status: <strong>{{ asset.get_status_display }}</strong></div>
+        </div>
+    </div>
+
+    {% if action_type == "replace" %}
+        <div class="alert-banner alert-banner-info" style="margin-bottom: 18px;">
+            <div class="alert-banner-text">
+                <strong>Equipment Replacement Workflow:</strong><br>
+                This action will atomically move <strong>{{ asset.asset_tag }}</strong> to Maintenance (Damaged), and deploy the chosen spare to <strong>{{ asset.current_location.name }}</strong>. Both devices will receive cross-referenced history logs.
+            </div>
+        </div>
+    {% elif action_type == "retire" %}
+        <div class="alert-banner" style="margin-bottom: 18px;">
+            <div class="alert-banner-text">
+                <strong>Decommissioning Notice:</strong><br>
+                Retiring this device will remove it from active operational selection. All assignment history and past audits remain permanently preserved.
+            </div>
+        </div>
+    {% endif %}
+
+    <form method="post">
+        {% csrf_token %}
+
+        {% if form.non_field_errors %}
+            <div class="message message-error" style="margin-bottom: 18px;">
+                <div class="message-content">
+                    {{ form.non_field_errors }}
+                </div>
+            </div>
+        {% endif %}
+
+        <div style="display: flex; flex-direction: column; gap: 16px;">
+            {% for field in form %}
+                <div class="field {% if field.field.widget.input_type == 'checkbox' %}checkbox-field{% endif %}">
+                    {% if field.field.widget.input_type == 'checkbox' %}
+                        {{ field }}
+                        <label for="{{ field.id_for_label }}" style="font-weight: 600; cursor: pointer;">
+                            {{ field.label }}
+                        </label>
+                    {% else %}
+                        <label for="{{ field.id_for_label }}" style="display: block; font-weight: 600; font-size: 13.5px; margin-bottom: 4px; color: var(--navy-900);">
+                            {{ field.label }}
+                            {% if field.field.required %}<span style="color: #dc2626;">*</span>{% endif %}
+                        </label>
+                        {{ field }}
+                    {% endif %}
+
+                    {% if field.help_text %}
+                        <p style="font-size: 12px; color: var(--text-secondary); margin-top: 3px; margin-bottom: 0;">
+                            {{ field.help_text }}
+                        </p>
+                    {% endif %}
+
+                    {% if field.errors %}
+                        <div style="color: #dc2626; font-size: 12px; margin-top: 3px;">
+                            {{ field.errors }}
+                        </div>
+                    {% endif %}
+                </div>
+            {% endfor %}
+        </div>
+
+        <div style="margin-top: 24px; display: flex; gap: 10px; align-items: center; justify-content: flex-end;">
+            <a href="{% url 'inventory:equipment_detail' asset.id %}" class="btn-secondary">Cancel</a>
+            <button type="submit" class="btn" {% if action_type == 'retire' %}style="background: #dc2626; border-color: #dc2626;"{% endif %}>
+                {{ submit_label|default:"Submit" }}
+            </button>
+        </div>
+    </form>
+</div>
+{% endblock %}

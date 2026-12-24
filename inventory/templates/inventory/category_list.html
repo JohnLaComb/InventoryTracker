@@ -1,0 +1,77 @@
+{% extends "inventory/base.html" %}
+
+{% block title %}Categories | Inventory Tracker{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="page-header-text">
+        <h1>Item Categories</h1>
+        <p class="subtitle">
+            Manage classification groupings used across inventory items, reporting, and search filters.
+        </p>
+    </div>
+    {% if perms.inventory.add_category %}
+        <div>
+            <a href="{% url 'inventory:create_category' %}" class="btn">
+                + Add Category
+            </a>
+        </div>
+    {% endif %}
+</div>
+
+<div class="table-container">
+    <table>
+        <thead>
+            <tr>
+                <th>Category Name</th>
+                <th>Description</th>
+                <th>Active Items</th>
+                <th>Status</th>
+                {% if perms.inventory.change_category %}
+                    <th>Actions</th>
+                {% endif %}
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for category in categories %}
+                <tr{% if not category.is_active %} class="inactive-row"{% endif %}>
+                    <td><strong>{{ category.name }}</strong></td>
+                    <td>{{ category.description|default:"—" }}</td>
+                    <td>{{ category.item_count }} item{{ category.item_count|pluralize }}</td>
+                    <td>
+                        {% if category.is_active %}
+                            <span style="color: var(--success); font-weight: 700; font-size: 13px;">Active</span>
+                        {% else %}
+                            <span class="inactive-badge">Inactive</span>
+                        {% endif %}
+                    </td>
+                    {% if perms.inventory.change_category %}
+                        <td>
+                            <a href="{% url 'inventory:edit_category' category.id %}" class="action-link">
+                                Edit
+                            </a>
+                            &nbsp;·&nbsp;
+                            <form method="post"
+                                  action="{% url 'inventory:toggle_category_active' category.id %}"
+                                  style="display: inline;"
+                                  onsubmit="return confirm('{% if category.is_active %}Deactivate category {{ category.name|escapejs }}?{% else %}Reactivate category {{ category.name|escapejs }}?{% endif %}')">
+                                {% csrf_token %}
+                                <button type="submit" class="inline-action-btn {% if category.is_active %}deactivate-btn{% else %}reactivate-btn{% endif %}">
+                                    {% if category.is_active %}Deactivate{% else %}Reactivate{% endif %}
+                                </button>
+                            </form>
+                        </td>
+                    {% endif %}
+                </tr>
+            {% empty %}
+                <tr>
+                    <td colspan="{% if perms.inventory.change_category %}5{% else %}4{% endif %}" class="empty-message">
+                        No categories found.
+                    </td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

@@ -1,0 +1,309 @@
+{% extends "inventory/base.html" %}
+
+{% block title %}{{ location.name }} | Inventory Tracker{% endblock %}
+
+{% block content %}
+<div style="margin-bottom: 16px;">
+    <a href="{% url 'inventory:location_list' %}" class="action-link">← Back to Locations</a>
+</div>
+
+<div class="page-header">
+    <div class="page-header-text">
+        <h1 style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
+            {{ location.name }}
+            {% if location.is_central_stockroom %}
+                <span class="badge-central">Central Stockroom</span>
+            {% endif %}
+            {% if location.is_active %}
+                <span class="badge" style="background: var(--success-bg); color: var(--success-text); border: 1px solid var(--success-border);">Active</span>
+            {% else %}
+                <span class="inactive-badge">Inactive</span>
+            {% endif %}
+        </h1>
+        <p class="subtitle">
+            {% if location.description %}
+                {{ location.description }}
+            {% else %}
+                Storage facility and location inventory overview.
+            {% endif %}
+        </p>
+    </div>
+
+    <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+        {% if perms.inventory.change_location %}
+            <a href="{% url 'inventory:edit_location' location.id %}" class="btn-secondary">
+                Edit Location
+            </a>
+            <form method="post"
+                  action="{% url 'inventory:toggle_location_active' location.id %}"
+                  style="display: inline;"
+                  onsubmit="return confirm('{% if location.is_active %}Deactivate location {{ location.name|escapejs }}? Inactive locations cannot receive new stock.{% else %}Reactivate location {{ location.name|escapejs }}?{% endif %}')">
+                {% csrf_token %}
+                <button type="submit" class="inline-action-btn {% if location.is_active %}deactivate-btn{% else %}reactivate-btn{% endif %}" style="padding: 9px 14px; font-size: 13.5px;">
+                    {% if location.is_active %}Deactivate Location{% else %}Reactivate Location{% endif %}
+                </button>
+            </form>
+        {% endif %}
+
+        {% if perms.inventory.can_receive_stock and location.is_active %}
+            <a href="{% url 'inventory:receive_stock' %}?location={{ location.id }}" class="btn">
+                + Receive Stock Here
+            </a>
+        {% endif %}
+
+        {% if perms.inventory.can_transfer_stock %}
+            <a href="{% url 'inventory:transfer_stock' %}?source_location={{ location.id }}" class="btn-secondary">
+                Transfer Stock
+            </a>
+        {% endif %}
+
+        {% if perms.inventory.can_issue_stock and total_units > 0 %}
+            <a href="{% url 'inventory:issue_stock' %}?location={{ location.id }}" class="btn-secondary">
+                - Issue Stock
+            </a>
+        {% endif %}
+    </div>
+</div>
+
+{% if not location.is_active %}
+    <div class="alert-banner alert-banner-danger">
+        <div class="alert-banner-text">
+            <strong>⚠️ Inactive Location Notice:</strong>
+            This storage location is currently inactive. It is protected from receiving new incoming stock deliveries. However, existing inventory housed here remains visible and can be issued or transferred out to active facilities.
+        </div>
+    </div>
+{% endif %}
+
+<!-- Summary KPI Cards -->
+<div class="dashboard-cards">
+    <div class="card card-accent-blue">
+        <p>Total Items Stocked</p>
+        <h2>{{ total_items }}</h2>
+    </div>
+
+    <div class="card card-accent-blue">
+        <p>Total Units on Hand</p>
+        <h2>{{ total_units }}</h2>
+    </div>
+
+    <div class="card {% if low_stock_count > 0 %}card-accent-warning{% else %}card-accent-success{% endif %}">
+        <p>Low-Stock Items</p>
+        <h2>{{ low_stock_count }}</h2>
+    </div>
+
+    <div class="card card-accent-blue">
+        <p>Facility Classification</p>
+        <h2 style="font-size: 20px; margin-top: 14px;">
+            {% if location.is_central_stockroom %}
+                Central Stockroom
+            {% else %}
+                Secondary Storage / POS
+            {% endif %}
+        </h2>
+    </div>
+</div>
+
+<!-- Search & Category Filters -->
+<form method="get" class="filters">
+    <div class="filter-grid">
+        <div class="field">
+            <label for="search">Search stocked items</label>
+            <input
+                type="text"
+                id="search"
+                name="q"
+                value="{{ search_query }}"
+                placeholder="Search by item name or description..."
+            >
+        </div>
+
+        <div class="field">
+            <label for="category">Category</label>
+            <select id="category" name="category">
+                <option value="">All categories</option>
+                {% for category in categories %}
+                    <option
+                        value="{{ category.id }}"
+                        {% if selected_category == category.id %}selected{% endif %}
+                    >
+                        {{ category.name }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+    </div>
+
+    <div style="margin-bottom: 14px;">
+        <div class="checkbox-field">
+            <input
+                type="checkbox"
+                id="low_stock"
+                name="low_stock"
+                value="1"
+                {% if low_stock_only %}checked{% endif %}
+            >
+            <label for="low_stock">Show low-stock items only at this location</label>
+        </div>
+    </div>
+
+    <div style="display: flex; gap: 8px; align-items: center;">
+        <button type="submit" class="btn">Apply Filters</button>
+        <a href="{% url 'inventory:location_detail' location.id %}" class="clear-link">
+            Clear Filters
+        </a>
+    </div>
+</form>
+
+<!-- Location Stock Table -->
+<div class="table-container">
+    <table>
+        <thead>
+            <tr>
+                <th>
+                    <a href="?{{ sort_urls.name }}" class="sort-header" title="Sort by item name">
+                        Item Name
+                        {% if current_sort == 'name' %}
+                            <span class="sort-indicator">{% if current_dir == 'asc' %}▲{% else %}▼{% endif %}</span>
+                        {% endif %}
+                    </a>
+                </th>
+                <th>
+                    <a href="?{{ sort_urls.category }}" class="sort-header" title="Sort by category">
+                        Category
+                        {% if current_sort == 'category' %}
+                            <span class="sort-indicator">{% if current_dir == 'asc' %}▲{% else %}▼{% endif %}</span>
+                        {% endif %}
+                    </a>
+                </th>
+                <th>
+                    <a href="?{{ sort_urls.unit }}" class="sort-header" title="Sort by unit of measure">
+                        Unit
+                        {% if current_sort == 'unit' %}
+                            <span class="sort-indicator">{% if current_dir == 'asc' %}▲{% else %}▼{% endif %}</span>
+                        {% endif %}
+                    </a>
+                </th>
+                <th>
+                    <a href="?{{ sort_urls.quantity }}" class="sort-header" title="Sort by quantity">
+                        Quantity at Location
+                        {% if current_sort == 'quantity' %}
+                            <span class="sort-indicator">{% if current_dir == 'asc' %}▲{% else %}▼{% endif %}</span>
+                        {% endif %}
+                    </a>
+                </th>
+                <th>
+                    <a href="?{{ sort_urls.threshold }}" class="sort-header" title="Sort by threshold">
+                        Low-Stock Threshold
+                        {% if current_sort == 'threshold' %}
+                            <span class="sort-indicator">{% if current_dir == 'asc' %}▲{% else %}▼{% endif %}</span>
+                        {% endif %}
+                    </a>
+                </th>
+                <th>Stock Status</th>
+                {% if perms.inventory.can_receive_stock or perms.inventory.can_transfer_stock or perms.inventory.can_issue_stock %}
+                    <th>Quick Actions</th>
+                {% endif %}
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for stock in stock_levels %}
+                <tr{% if not stock.item.is_active %} class="inactive-row"{% endif %}>
+                    <td>
+                        <a href="{% url 'inventory:inventory_item_detail' stock.item.id %}" class="action-link">
+                            {{ stock.item.name }}
+                        </a>
+                        {% if not stock.item.is_active %}
+                            <span class="inactive-badge">Inactive Item</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ stock.item.category.name }}</td>
+                    <td>{{ stock.item.unit_of_measure }}</td>
+                    <td>
+                        {% if stock.quantity <= stock.item.low_stock_threshold %}
+                            <span class="low-stock">{{ stock.quantity }} {{ stock.item.unit_of_measure }}</span>
+                        {% else %}
+                            <strong>{{ stock.quantity }}</strong> {{ stock.item.unit_of_measure }}
+                        {% endif %}
+                    </td>
+                    <td>{{ stock.item.low_stock_threshold }} {{ stock.item.unit_of_measure }}</td>
+                    <td>
+                        {% if not stock.item.is_active %}
+                            <span class="inactive-label">Inactive</span>
+                        {% elif stock.quantity <= stock.item.low_stock_threshold %}
+                            <span class="low-stock">⚠️ Low Stock</span>
+                        {% else %}
+                            <span style="color: var(--success); font-weight: 600;">In Stock</span>
+                        {% endif %}
+                    </td>
+                    {% if perms.inventory.can_receive_stock or perms.inventory.can_transfer_stock or perms.inventory.can_issue_stock %}
+                        <td>
+                            <div style="display: flex; gap: 6px; align-items: center; flex-wrap: wrap;">
+                                {% if location.is_active and perms.inventory.can_receive_stock and stock.item.is_active %}
+                                    <a href="{% url 'inventory:receive_stock' %}?item={{ stock.item.id }}&location={{ location.id }}"
+                                       class="btn-receive-action"
+                                       title="Receive more {{ stock.item.name }} here">
+                                        + Receive
+                                    </a>
+                                {% endif %}
+                                {% if perms.inventory.can_transfer_stock and stock.item.is_active %}
+                                    <a href="{% url 'inventory:transfer_stock' %}?item={{ stock.item.id }}&source_location={{ location.id }}"
+                                       class="btn-secondary"
+                                       style="padding: 3px 8px; font-size: 11.5px;"
+                                       title="Transfer {{ stock.item.name }} from this location">
+                                        Transfer
+                                    </a>
+                                {% endif %}
+                                {% if perms.inventory.can_issue_stock and stock.item.is_active %}
+                                    <a href="{% url 'inventory:issue_stock' %}?item={{ stock.item.id }}&location={{ location.id }}"
+                                       class="btn-secondary"
+                                       style="padding: 3px 8px; font-size: 11.5px;"
+                                       title="Issue {{ stock.item.name }} from this location">
+                                        Issue
+                                    </a>
+                                {% endif %}
+                            </div>
+                        </td>
+                    {% endif %}
+                </tr>
+            {% empty %}
+                <tr>
+                    <td colspan="{% if perms.inventory.can_receive_stock or perms.inventory.can_transfer_stock or perms.inventory.can_issue_stock %}7{% else %}6{% endif %}" class="empty-message">
+                        No inventory stock records found at this location matching the search criteria.
+                    </td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    {% if page_obj.paginator.count > 0 %}
+        <div class="pagination-container">
+            <div class="pagination-info">
+                Showing {{ page_obj.start_index }}–{{ page_obj.end_index }} of {{ page_obj.paginator.count }} stocked item{{ page_obj.paginator.count|pluralize }}
+            </div>
+
+            {% if page_obj.paginator.num_pages > 1 %}
+                <div class="pagination-controls">
+                    {% if page_obj.has_previous %}
+                        <a href="?page=1{% if filter_querystring %}&{{ filter_querystring }}{% endif %}">« First</a>
+                        <a href="?page={{ page_obj.previous_page_number }}{% if filter_querystring %}&{{ filter_querystring }}{% endif %}">‹ Prev</a>
+                    {% else %}
+                        <span class="page-disabled">« First</span>
+                        <span class="page-disabled">‹ Prev</span>
+                    {% endif %}
+
+                    <span class="page-current">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+
+                    {% if page_obj.has_next %}
+                        <a href="?page={{ page_obj.next_page_number }}{% if filter_querystring %}&{{ filter_querystring }}{% endif %}">Next ›</a>
+                        <a href="?page={{ page_obj.paginator.num_pages }}{% if filter_querystring %}&{{ filter_querystring }}{% endif %}">Last »</a>
+                    {% else %}
+                        <span class="page-disabled">Next ›</span>
+                        <span class="page-disabled">Last »</span>
+                    {% endif %}
+                </div>
+            {% endif %}
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

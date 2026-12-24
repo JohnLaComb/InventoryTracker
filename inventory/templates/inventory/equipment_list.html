@@ -1,0 +1,269 @@
+{% extends "inventory/base.html" %}
+
+{% block title %}Equipment Assets | Inventory Tracker{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="page-header-text">
+        <h1>Equipment Management</h1>
+        <p class="subtitle">
+            Track physical business equipment, workstation assignments, custody status, and maintenance history.
+        </p>
+    </div>
+    <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+        <a href="{% url 'inventory:equipment_dashboard' %}" class="btn-secondary" title="View equipment statistics and distribution">
+            📊 Equipment Analytics
+        </a>
+        <a href="{% url 'inventory:export_equipment_csv' %}{% if filter_querystring %}?{{ filter_querystring }}{% endif %}" class="btn-secondary" title="Export filtered equipment to CSV">
+            Export to CSV
+        </a>
+        {% if can_register %}
+            <a href="{% url 'inventory:equipment_register' %}" class="btn">
+                + Register Equipment
+            </a>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Status Summary Filter Pills -->
+<div class="kpi-grid" style="margin-bottom: 20px;">
+    <a href="{% url 'inventory:equipment_list' %}" style="text-decoration: none; color: inherit;">
+        <div class="card metric-card-total" style="padding: 14px 18px; text-align: center; border-left: 4px solid var(--primary); transition: transform 0.15s;">
+            <div class="metric-label" style="font-size: 11.5px; font-weight: 600; text-transform: uppercase; color: var(--text-secondary); letter-spacing: 0.04em;">Total Assets</div>
+            <div class="metric-value" style="font-size: 24px; font-weight: 700; margin-top: 2px;">{{ total_count }}</div>
+        </div>
+    </a>
+    <a href="{% url 'inventory:equipment_list' %}?status=AVAILABLE" style="text-decoration: none; color: inherit;">
+        <div class="card metric-card-available" style="padding: 14px 18px; text-align: center; border-left: 4px solid #10b981; transition: transform 0.15s;">
+            <div class="metric-label" style="font-size: 11.5px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em;">Available in Storage</div>
+            <div class="metric-value" style="font-size: 24px; font-weight: 700; margin-top: 2px;">{{ available_count }}</div>
+        </div>
+    </a>
+    <a href="{% url 'inventory:equipment_list' %}?status=ASSIGNED" style="text-decoration: none; color: inherit;">
+        <div class="card metric-card-assigned" style="padding: 14px 18px; text-align: center; border-left: 4px solid #3b82f6; transition: transform 0.15s;">
+            <div class="metric-label" style="font-size: 11.5px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em;">Assigned / Deployed</div>
+            <div class="metric-value" style="font-size: 24px; font-weight: 700; margin-top: 2px;">{{ assigned_count }}</div>
+        </div>
+    </a>
+    <a href="{% url 'inventory:equipment_list' %}?status=IN_MAINTENANCE" style="text-decoration: none; color: inherit;">
+        <div class="card metric-card-maintenance" style="padding: 14px 18px; text-align: center; border-left: 4px solid #f59e0b; transition: transform 0.15s;">
+            <div class="metric-label" style="font-size: 11.5px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em;">In Maintenance</div>
+            <div class="metric-value" style="font-size: 24px; font-weight: 700; margin-top: 2px;">{{ maintenance_count }}</div>
+        </div>
+    </a>
+    <a href="{% url 'inventory:equipment_list' %}?status=RETIRED" style="text-decoration: none; color: inherit;">
+        <div class="card metric-card-retired" style="padding: 14px 18px; text-align: center; border-left: 4px solid #64748b; transition: transform 0.15s;">
+            <div class="metric-label" style="font-size: 11.5px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em;">Retired</div>
+            <div class="metric-value" style="font-size: 24px; font-weight: 700; margin-top: 2px;">{{ retired_count }}</div>
+        </div>
+    </a>
+</div>
+
+<!-- Multi-Field Filter Bar -->
+<form method="get" class="filters" style="margin-bottom: 24px;">
+    <div class="filter-grid">
+        <div class="field">
+            <label for="search">Search equipment</label>
+            <input
+                type="text"
+                id="search"
+                name="q"
+                value="{{ filter_meta.search_query }}"
+                placeholder="Asset tag, serial, model, user, station..."
+            >
+        </div>
+
+        <div class="field">
+            <label for="status">Status</label>
+            <select id="status" name="status">
+                <option value="">All statuses</option>
+                {% for code, label in statuses %}
+                    <option value="{{ code }}" {% if filter_meta.selected_status == code %}selected{% endif %}>
+                        {{ label }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="field">
+            <label for="condition">Condition</label>
+            <select id="condition" name="condition">
+                <option value="">All conditions</option>
+                {% for code, label in conditions %}
+                    <option value="{{ code }}" {% if filter_meta.selected_condition == code %}selected{% endif %}>
+                        {{ label }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="field">
+            <label for="location">Location</label>
+            <select id="location" name="location">
+                <option value="">All locations</option>
+                {% for loc in locations %}
+                    <option value="{{ loc.id }}" {% if filter_meta.selected_location == loc.id %}selected{% endif %}>
+                        {{ loc.name }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="field">
+            <label for="category">Category</label>
+            <select id="category" name="category">
+                <option value="">All categories</option>
+                {% for cat in categories %}
+                    <option value="{{ cat.id }}" {% if filter_meta.selected_category == cat.id %}selected{% endif %}>
+                        {{ cat.name }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+    </div>
+
+    <div class="filter-actions">
+        <button type="submit" class="btn">Filter Equipment</button>
+        {% if filter_meta.search_query or filter_meta.selected_status or filter_meta.selected_condition or filter_meta.selected_location or filter_meta.selected_category %}
+            <a href="{% url 'inventory:equipment_list' %}" class="clear-link">Clear Filters</a>
+        {% endif %}
+    </div>
+</form>
+
+<!-- Equipment Data Table -->
+<div class="panel">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; flex-wrap: wrap; gap: 10px;">
+        <h2 style="margin: 0; font-size: 16px; font-weight: 700; color: var(--navy-900);">
+            Registered Equipment Assets
+            <span style="font-size: 13px; font-weight: 500; color: var(--text-secondary);">
+                ({{ page_obj.paginator.count }} item{{ page_obj.paginator.count|pluralize }})
+            </span>
+        </h2>
+    </div>
+
+    {% if equipment_list %}
+        <div class="table-wrapper">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th style="min-width: 110px;">Asset Tag</th>
+                        <th style="min-width: 170px;">Equipment Model</th>
+                        <th style="min-width: 110px;">Serial #</th>
+                        <th style="min-width: 140px;">Current Location</th>
+                        <th style="min-width: 160px;">Assigned To / Station</th>
+                        <th style="min-width: 110px;">Status</th>
+                        <th style="min-width: 110px;">Condition</th>
+                        <th style="text-align: right; min-width: 100px;">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for asset in equipment_list %}
+                        <tr>
+                            <td>
+                                <a href="{% url 'inventory:equipment_detail' asset.id %}" style="font-weight: 700; color: var(--primary); text-decoration: none;">
+                                    {{ asset.asset_tag }}
+                                </a>
+                            </td>
+                            <td>
+                                <div style="font-weight: 600; color: var(--navy-900);">{{ asset.item.name }}</div>
+                                <div style="font-size: 11.5px; color: var(--text-secondary);">{{ asset.item.category.name }}</div>
+                            </td>
+                            <td>
+                                {% if asset.serial_number %}
+                                    <code style="font-size: 12px; background: var(--bg-surface-subtle); padding: 2px 6px; border-radius: 4px; border: 1px solid var(--border-subtle);">{{ asset.serial_number }}</code>
+                                {% else %}
+                                    <span style="color: var(--text-secondary); font-size: 12px;">—</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <span>{{ asset.current_location.name }}</span>
+                            </td>
+                            <td>
+                                {% if asset.assigned_to_user %}
+                                    <div style="font-weight: 600;">👤 {{ asset.assigned_to_user.username }}</div>
+                                {% endif %}
+                                {% if asset.department_or_station %}
+                                    <div style="font-size: 12px; color: var(--text-secondary);">📍 {{ asset.department_or_station }}</div>
+                                {% endif %}
+                                {% if not asset.assigned_to_user and not asset.department_or_station %}
+                                    <span style="color: var(--text-secondary); font-size: 12px;">Unassigned (in storage)</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if asset.status == "AVAILABLE" %}
+                                    <span class="badge badge-available">Available</span>
+                                {% elif asset.status == "ASSIGNED" %}
+                                    <span class="badge badge-assigned">Assigned</span>
+                                {% elif asset.status == "IN_MAINTENANCE" %}
+                                    <span class="badge badge-maintenance">Maintenance</span>
+                                {% elif asset.status == "RETIRED" %}
+                                    <span class="badge badge-retired">Retired</span>
+                                {% else %}
+                                    <span class="badge">{{ asset.get_status_display }}</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if asset.condition == "NEW" %}
+                                    <span class="badge badge-condition-new">New</span>
+                                {% elif asset.condition == "GOOD" %}
+                                    <span class="badge badge-condition-good">Good</span>
+                                {% elif asset.condition == "FAIR" %}
+                                    <span class="badge badge-condition-fair">Fair</span>
+                                {% elif asset.condition == "POOR" %}
+                                    <span class="badge badge-condition-poor">Poor</span>
+                                {% elif asset.condition == "DAMAGED" %}
+                                    <span class="badge badge-condition-damaged">Damaged</span>
+                                {% else %}
+                                    <span class="badge">{{ asset.get_condition_display }}</span>
+                                {% endif %}
+                            </td>
+                            <td style="text-align: right; white-space: nowrap;">
+                                <a href="{% url 'inventory:equipment_detail' asset.id %}" class="btn-secondary" style="font-size: 12px; padding: 5px 10px; min-height: 28px;">
+                                    View Details
+                                </a>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        {% if page_obj.paginator.num_pages > 1 %}
+            <div class="pagination">
+                <span class="step-links">
+                    {% if page_obj.has_previous %}
+                        <a href="?page=1{% if filter_querystring %}&{{ filter_querystring }}{% endif %}">&laquo; First</a>
+                        <a href="?page={{ page_obj.previous_page_number }}{% if filter_querystring %}&{{ filter_querystring }}{% endif %}">Previous</a>
+                    {% endif %}
+
+                    <span class="current">
+                        Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+                    </span>
+
+                    {% if page_obj.has_next %}
+                        <a href="?page={{ page_obj.next_page_number }}{% if filter_querystring %}&{{ filter_querystring }}{% endif %}">Next</a>
+                        <a href="?page={{ page_obj.paginator.num_pages }}{% if filter_querystring %}&{{ filter_querystring }}{% endif %}">Last &raquo;</a>
+                    {% endif %}
+                </span>
+            </div>
+        {% endif %}
+    {% else %}
+        <div class="empty-state" style="text-align: center; padding: 48px 16px; color: var(--text-secondary);">
+            <div style="font-size: 36px; margin-bottom: 12px;">🔍</div>
+            <h3 style="font-size: 16px; font-weight: 600; margin-bottom: 6px;">No equipment assets found</h3>
+            <p style="font-size: 13.5px; max-width: 440px; margin: 0 auto 16px;">
+                {% if filter_meta.search_query or filter_meta.selected_status or filter_meta.selected_condition or filter_meta.selected_location or filter_meta.selected_category %}
+                    No equipment matched the active filters. Try adjusting your search query or clear all filters.
+                {% else %}
+                    No equipment records have been registered yet. Get started by registering your first piece of equipment.
+                {% endif %}
+            </p>
+            {% if filter_meta.search_query or filter_meta.selected_status or filter_meta.selected_condition or filter_meta.selected_location or filter_meta.selected_category %}
+                <a href="{% url 'inventory:equipment_list' %}" class="btn-secondary">Clear Filters</a>
+            {% elif can_register %}
+                <a href="{% url 'inventory:equipment_register' %}" class="btn">+ Register Equipment</a>
+            {% endif %}
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

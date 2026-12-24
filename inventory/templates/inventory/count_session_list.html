@@ -1,0 +1,153 @@
+{% extends "inventory/base.html" %}
+
+{% block title %}Physical Counts | Inventory Tracker{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="page-header-text">
+        <h1>Physical Inventory Counts</h1>
+        <div class="subtitle">Conduct physical counts, track item discrepancies, and reconcile inventory levels with two-person review controls.</div>
+    </div>
+    {% if can_create_count %}
+        <div class="page-header-actions">
+            <a href="{% url 'inventory:create_count_session' %}" class="btn-primary">
+                + Start Physical Count
+            </a>
+        </div>
+    {% endif %}
+</div>
+
+<div class="filters">
+    <form method="get" class="filter-form">
+        <div class="filter-grid" >
+            <div class="field">
+                <label for="filter-location">Location</label>
+                <select name="location" id="filter-location">
+                    <option value="">All Locations</option>
+                    {% for loc in locations %}
+                        <option value="{{ loc.id }}" {% if selected_location == loc.id %}selected{% endif %}>
+                            {{ loc.name }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="field">
+                <label for="filter-status">Session Status</label>
+                <select name="status" id="filter-status">
+                    <option value="">All Statuses</option>
+                    {% for val, label in statuses %}
+                        <option value="{{ val }}" {% if selected_status == val %}selected{% endif %}>
+                            {{ label }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="field filter-actions" style="margin-bottom: 2px;">
+                <button type="submit" class="btn-primary">Filter</button>
+                {% if selected_location or selected_status %}
+                    <a href="{% url 'inventory:count_session_list' %}" class="btn-outline clear-link">Clear</a>
+                {% endif %}
+            </div>
+        </div>
+    </form>
+</div>
+
+<div class="table-container">
+    <table>
+        <thead>
+            <tr>
+                <th>Session</th>
+                <th>Location</th>
+                <th>Status</th>
+                <th>Items in Session</th>
+                <th>Created</th>
+                <th>Reviewer</th>
+                <th style="text-align: right;">Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for session in sessions %}
+                <tr>
+                    <td>
+                        <a href="{% url 'inventory:count_session_detail' session.id %}" class="action-link" style="font-weight: 700;">
+                            #{{ session.id }}
+                        </a>
+                    </td>
+                    <td>
+                        <a href="{% url 'inventory:location_detail' session.location.id %}" class="action-link">
+                            {{ session.location.name }}
+                        </a>
+                        {% if not session.location.is_active %}
+                            <span class="inactive-badge" style="margin-left: 6px;">Inactive</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <span class="badge badge-{{ session.status|lower }}">
+                            {{ session.get_status_display }}
+                        </span>
+                    </td>
+                    <td>
+                        {{ session.lines_count }} item{{ session.lines_count|pluralize }}
+                    </td>
+                    <td>
+                        <div>{{ session.created_at|date:"M d, Y H:i" }}</div>
+                        <div style="font-size: 11.5px; color: var(--text-muted);">by {{ session.created_by.username }}</div>
+                    </td>
+                    <td>
+                        {% if session.reviewed_by %}
+                            <div>{{ session.reviewed_by.username }}</div>
+                            <div style="font-size: 11.5px; color: var(--text-muted);">{{ session.reviewed_at|date:"M d, Y H:i" }}</div>
+                        {% else %}
+                            <span style="color: var(--text-muted); font-size: 12px;">Pending</span>
+                        {% endif %}
+                    </td>
+                    <td style="text-align: right;">
+                        <a href="{% url 'inventory:count_session_detail' session.id %}" class="btn-outline" style="padding: 4px 10px; font-size: 12px;">
+                            {% if session.status == 'SUBMITTED' and perms.inventory.can_correct_stock %}
+                                Review & Reconcile
+                            {% elif session.status == 'DRAFT' %}
+                                Enter Counts
+                            {% else %}
+                                View Details
+                            {% endif %}
+                        </a>
+                    </td>
+                </tr>
+            {% empty %}
+                <tr>
+                    <td colspan="7" class="empty">No physical count sessions found.</td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    {% if page_obj.has_other_pages %}
+        <div class="pagination-container">
+            <div class="pagination-info">
+                Showing session {{ page_obj.start_index }} to {{ page_obj.end_index }} of {{ page_obj.paginator.count }}
+            </div>
+            <div class="pagination-controls">
+                {% if page_obj.has_previous %}
+                    <a href="?page=1{% if filter_querystring %}&{{ filter_querystring }}{% endif %}">&laquo; First</a>
+                    <a href="?page={{ page_obj.previous_page_number }}{% if filter_querystring %}&{{ filter_querystring }}{% endif %}">&lsaquo; Prev</a>
+                {% else %}
+                    <span class="page-disabled">&laquo; First</span>
+                    <span class="page-disabled">&lsaquo; Prev</span>
+                {% endif %}
+
+                <span class="page-current">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+
+                {% if page_obj.has_next %}
+                    <a href="?page={{ page_obj.next_page_number }}{% if filter_querystring %}&{{ filter_querystring }}{% endif %}">Next &rsaquo;</a>
+                    <a href="?page={{ page_obj.paginator.num_pages }}{% if filter_querystring %}&{{ filter_querystring }}{% endif %}">Last &raquo;</a>
+                {% else %}
+                    <span class="page-disabled">Next &rsaquo;</span>
+                    <span class="page-disabled">Last &raquo;</span>
+                {% endif %}
+            </div>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

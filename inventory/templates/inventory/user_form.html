@@ -1,0 +1,68 @@
+{% extends "inventory/base.html" %}
+
+{% block title %}User Profile | Inventory Tracker{% endblock %}
+
+{% block content %}
+<div style="margin-bottom: 16px;">
+    <a href="{% url 'inventory:user_list' %}" class="action-link">← Back to User Management</a>
+</div>
+
+<div class="page-header">
+    <div class="page-header-text">
+        <h1>{{ page_title }}</h1>
+        <p class="subtitle">
+            {% if is_create %}
+                Fill in the details below to create a new application user and assign an authorization role.
+            {% else %}
+                Update profile details and role assignment for <strong>{{ target_user.username }}</strong>.
+            {% endif %}
+        </p>
+    </div>
+</div>
+
+{% if is_self %}
+    <div style="background: var(--warning-bg); border: 1px solid var(--warning-border); padding: 12px 16px; border-radius: var(--radius-md); margin-bottom: 20px; font-size: 13.5px; color: var(--warning-text);">
+        <strong>Notice:</strong> You are currently editing your own user profile. Modifying your own assigned role or deactivating your own account is disabled to prevent accidental administrative lockout.
+    </div>
+{% endif %}
+
+<div class="panel" style="max-width: 600px;">
+    <form method="post">
+        {% csrf_token %}
+
+        {% if form.non_field_errors %}
+            <div class="errorlist nonfield">
+                {{ form.non_field_errors }}
+            </div>
+        {% endif %}
+
+        {% for field in form %}
+            <div style="margin-bottom: 16px;">
+                <label for="{{ field.id_for_label }}" style="display: block; font-weight: 600; margin-bottom: 6px; font-size: 13.5px;">
+                    {{ field.label }}
+                    {% if field.field.required %}<span style="color: var(--danger);">*</span>{% endif %}
+                </label>
+
+                {{ field }}
+
+                {% if field.help_text %}
+                    <small style="display: block; color: var(--text-muted); margin-top: 4px; font-size: 12px;">{{ field.help_text }}</small>
+                {% endif %}
+
+                {% if field.errors %}
+                    <div style="color: var(--danger); font-size: 12.5px; margin-top: 4px;">
+                        {{ field.errors }}
+                    </div>
+                {% endif %}
+            </div>
+        {% endfor %}
+
+        <div style="display: flex; gap: 10px; align-items: center; margin-top: 24px;">
+            <button type="submit" class="btn">{{ submit_label }}</button>
+            <a href="{% url 'inventory:user_list' %}" class="clear-link">
+                Cancel
+            </a>
+        </div>
+    </form>
+</div>
+{% endblock %}

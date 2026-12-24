@@ -1,0 +1,144 @@
+{% extends "inventory/base.html" %}
+
+{% block title %}Import Inventory CSV | Inventory Tracker{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="page-header-text">
+        <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 6px;">
+            <a href="{% url 'inventory:inventory_list' %}" class="action-link" style="font-size: 13px;">&larr; Back to Inventory Catalog</a>
+        </div>
+        <h1>Bulk Import Inventory Items</h1>
+        <p class="subtitle">
+            Upload a structured CSV file to import catalog items in bulk with automated validation and category resolution.
+        </p>
+    </div>
+    <div class="page-header-actions">
+        <a href="{% url 'inventory:download_csv_template' %}" class="btn-outline">
+            &darr; Download CSV Template
+        </a>
+    </div>
+</div>
+
+{% if errors %}
+    <div class="panel" style="border-top: 4px solid var(--danger); background: var(--danger-bg); margin-bottom: 24px;">
+        <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px;">
+            <span style="font-size: 18px;">⚠️</span>
+            <h2 style="color: var(--danger-text); margin: 0;">Import Validation Failed</h2>
+        </div>
+        <p style="margin: 0 0 14px 0; color: var(--danger-text); font-size: 13.5px;">
+            Found <strong>{{ errors|length }}</strong> invalid row{{ errors|length|pluralize }} in the uploaded file.
+            To maintain database integrity, <strong>no items were created</strong>. Please fix the rows listed below and upload again.
+        </p>
+
+        <div class="table-container" style="background: var(--bg-surface);">
+            <table>
+                <thead>
+                    <tr>
+                        <th style="width: 80px;">Line #</th>
+                        <th>Row Data</th>
+                        <th>Errors Detected</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for err in errors %}
+                        <tr>
+                            <td><strong style="color: var(--danger-text);">Line {{ err.row_num }}</strong></td>
+                            <td style="font-family: monospace; font-size: 12px; color: var(--navy-800);">
+                                {{ err.raw_row }}
+                            </td>
+                            <td>
+                                <ul style="margin: 0; padding-left: 18px; color: var(--danger-text); font-size: 13px;">
+                                    {% for msg in err.messages %}
+                                        <li>{{ msg }}</li>
+                                    {% endfor %}
+                                </ul>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+{% endif %}
+
+<div class="two-column-responsive-grid">
+    <!-- Upload Panel -->
+    <div class="panel">
+        <h2>Upload CSV File</h2>
+        <form method="post" enctype="multipart/form-data" novalidate>
+            {% csrf_token %}
+
+            {% if form.non_field_errors %}
+                <div class="errorlist nonfield">
+                    {{ form.non_field_errors }}
+                </div>
+            {% endif %}
+
+            {% for field in form %}
+                <div class="field" style="margin-bottom: 18px;">
+                    <label for="{{ field.id_for_label }}">
+                        {{ field.label }}
+                        {% if field.field.required %}<span style="color: var(--danger);">*</span>{% endif %}
+                    </label>
+                    {{ field }}
+                    {% if field.help_text %}
+                        <small style="display: block; margin-top: 4px; color: var(--text-secondary); font-size: 12px;">{{ field.help_text }}</small>
+                    {% endif %}
+                    {% if field.errors %}
+                        <div class="errorlist">
+                            {{ field.errors }}
+                        </div>
+                    {% endif %}
+                </div>
+            {% endfor %}
+
+            <div style="display: flex; gap: 12px; margin-top: 24px; align-items: center;">
+                <button type="submit" class="btn-primary">Upload &amp; Import Items</button>
+                <a href="{% url 'inventory:inventory_list' %}" class="btn-outline">Cancel</a>
+            </div>
+        </form>
+    </div>
+
+    <!-- Instructions / Format Panel -->
+    <div class="panel" style="background: var(--bg-surface-subtle);">
+        <h2>CSV Formatting Guidelines</h2>
+        <p style="font-size: 13.5px; color: var(--text-secondary); line-height: 1.5; margin-bottom: 16px;">
+            The file must be standard UTF-8 encoded text with column headers in the first row.
+        </p>
+
+        <div style="font-size: 13px; display: flex; flex-direction: column; gap: 10px;">
+            <div style="border-left: 3px solid var(--primary); padding-left: 12px;">
+                <strong>Item Name</strong> <span style="color: var(--danger); font-size: 11px;">(Required)</span><br>
+                Unique catalog item name. Duplicate names within the file or existing in inventory will cause the row to be rejected.
+            </div>
+
+            <div style="border-left: 3px solid var(--primary); padding-left: 12px;">
+                <strong>Unit of Measure</strong> <span style="color: var(--danger); font-size: 11px;">(Required)</span><br>
+                Stock counting unit (e.g., <code>box</code>, <code>ea</code>, <code>roll</code>, <code>pair</code>, <code>kg</code>).
+            </div>
+
+            <div style="border-left: 3px solid var(--border-strong); padding-left: 12px;">
+                <strong>Category</strong> <span style="color: var(--text-muted); font-size: 11px;">(Optional)</span><br>
+                Item category classification. If the category does not exist, checking <em>Automatically create missing categories</em> will create it.
+            </div>
+
+            <div style="border-left: 3px solid var(--border-strong); padding-left: 12px;">
+                <strong>Low Stock Threshold</strong> <span style="color: var(--text-muted); font-size: 11px;">(Optional)</span><br>
+                Whole number greater than or equal to 0. Defaults to 0 if left blank.
+            </div>
+
+            <div style="border-left: 3px solid var(--border-strong); padding-left: 12px;">
+                <strong>Description</strong> <span style="color: var(--text-muted); font-size: 11px;">(Optional)</span><br>
+                Additional item specifications, shelf details, or supplier notes.
+            </div>
+        </div>
+
+        <div style="margin-top: 20px; padding-top: 14px; border-top: 1px solid var(--border-subtle);">
+            <a href="{% url 'inventory:download_csv_template' %}" class="action-link" style="font-size: 13px; font-weight: 600;">
+                Download Sample CSV Template (.csv) &rarr;
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

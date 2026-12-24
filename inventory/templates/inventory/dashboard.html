@@ -1,0 +1,357 @@
+{% extends "inventory/base.html" %}
+
+{% block title %}Dashboard | Inventory Tracker{% endblock %}
+
+{% block content %}
+
+<div class="page-header">
+    <div class="page-header-text">
+        <h1>Inventory Dashboard</h1>
+        <p class="subtitle">
+            Real-time status overview of catalog inventory, location stock balances, and recent movements.
+        </p>
+    </div>
+    <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+        {% if perms.inventory.can_receive_stock %}
+            <a href="{% url 'inventory:receive_stock' %}" class="btn" style="display: inline-flex; align-items: center; gap: 6px;">
+                <svg viewBox="0 0 24 24" width="15" height="15" stroke="currentColor" stroke-width="2.5" fill="none"><path d="M12 5v14M5 12h14"></path></svg>
+                Receive Stock
+            </a>
+        {% endif %}
+        {% if perms.inventory.can_issue_stock %}
+            <a href="{% url 'inventory:issue_stock' %}" class="btn-outline" style="display: inline-flex; align-items: center; gap: 6px;">
+                <svg viewBox="0 0 24 24" width="15" height="15" stroke="currentColor" stroke-width="2.5" fill="none"><path d="M5 12h14"></path></svg>
+                Issue Stock
+            </a>
+        {% endif %}
+        {% if perms.inventory.can_transfer_stock %}
+            <a href="{% url 'inventory:transfer_stock' %}" class="btn-secondary" style="display: inline-flex; align-items: center; gap: 6px;">
+                Transfer Stock
+            </a>
+        {% endif %}
+    </div>
+</div>
+
+{% if active_counts_count > 0 and perms.inventory.view_physicalcountsession %}
+    <div class="audit-progress-banner">
+        <div class="audit-progress-banner-text">
+            <strong>📋 Physical Audit in Progress:</strong>
+            {{ active_counts_count }} physical count session{{ active_counts_count|pluralize }} active
+            {% if submitted_counts_count > 0 %}
+                (<span class="audit-progress-banner-highlight">{{ submitted_counts_count }} submitted awaiting Administrator review</span>)
+            {% else %}
+                (in draft progress)
+            {% endif %}.
+        </div>
+        <a href="{% url 'inventory:count_session_list' %}" class="action-link" style="font-weight: 700; font-size: 13px;">
+            View Physical Counts &rarr;
+        </a>
+    </div>
+{% endif %}
+
+{% if low_stock_count > 0 %}
+    <div class="alert-banner">
+        <div class="alert-banner-text">
+            <strong>⚠️ Low Stock Alert:</strong>
+            There {{ low_stock_count|pluralize:"is,are" }} {{ low_stock_count }} item{{ low_stock_count|pluralize }} at or below configured low-stock thresholds.
+        </div>
+        <div>
+            <a href="{% url 'inventory:inventory_list' %}?low_stock=1">
+                View Low-Stock Items →
+            </a>
+        </div>
+    </div>
+{% endif %}
+
+<div class="dashboard-cards">
+
+    <div class="card card-accent-blue">
+        <p>Active Inventory Items</p>
+        <h2>{{ active_item_count }}</h2>
+    </div>
+
+    <div class="card card-accent-blue">
+        <p>Total Units in Stock</p>
+        <h2>{{ total_units }}</h2>
+    </div>
+
+    <div class="card card-accent-success">
+        <p>Active Locations</p>
+        <h2>{{ active_location_count }}</h2>
+    </div>
+
+    <div class="card {% if low_stock_count > 0 %}card-accent-warning{% else %}card-accent-blue{% endif %}">
+        <p>Low-Stock Records</p>
+        <h2>{{ low_stock_count }}</h2>
+    </div>
+
+</div>
+
+<!-- Low Stock Items Panel -->
+<div class="panel">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; flex-wrap: wrap; gap: 8px;">
+        <div>
+            <h2 style="margin: 0;">Low-Stock Items</h2>
+            <div style="font-size: 12.5px; color: var(--text-muted); margin-top: 2px;">Items requiring replenishment based on location thresholds.</div>
+        </div>
+        {% if low_stock_items %}
+            <a href="{% url 'inventory:inventory_list' %}?low_stock=1" class="action-link" style="font-size: 13px;">
+                View All Low Stock →
+            </a>
+        {% endif %}
+    </div>
+
+    {% if low_stock_items %}
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Item</th>
+                        <th>Category</th>
+                        <th>Location</th>
+                        <th style="text-align: right;">Current Stock</th>
+                        <th style="text-align: right;">Threshold</th>
+                        <th style="text-align: right;">Replenish Deficit</th>
+                        <th style="text-align: right;">Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for stock in low_stock_items %}
+                        <tr>
+                            <td>
+                                <a href="{% url 'inventory:inventory_item_detail' stock.item.id %}" class="action-link" style="font-weight: 600;">
+                                    {{ stock.item.name }}
+                                </a>
+                            </td>
+                            <td>{{ stock.item.category.name|default:"&mdash;" }}</td>
+                            <td>
+                                {% if perms.inventory.view_location %}
+                                    <a href="{% url 'inventory:location_detail' stock.location.id %}" class="action-link">
+                                        {{ stock.location.name }}
+                                    </a>
+                                {% else %}
+                                    {{ stock.location.name }}
+                                {% endif %}
+                                {% if stock.location.is_central_stockroom %}
+                                    <span class="badge-central" style="margin-left: 4px; font-size: 10.5px;">Central</span>
+                                {% endif %}
+                            </td>
+                            <td style="text-align: right;">
+                                <span class="low-stock">
+                                    {{ stock.quantity }} {{ stock.item.unit_of_measure }}
+                                </span>
+                            </td>
+                            <td style="text-align: right; color: var(--text-secondary);">
+                                {{ stock.item.low_stock_threshold }} {{ stock.item.unit_of_measure }}
+                            </td>
+                            <td style="text-align: right;">
+                                <span class="badge badge-deficit" style="font-size: 12px;">
+                                    -{{ stock.deficit }} {{ stock.item.unit_of_measure }}
+                                </span>
+                            </td>
+                            <td style="text-align: right; white-space: nowrap;">
+                                <div style="display: inline-flex; gap: 6px;">
+                                    {% if perms.inventory.can_receive_stock %}
+                                        <a href="{% url 'inventory:receive_stock' %}?item={{ stock.item.id }}&location={{ stock.location.id }}"
+                                           class="btn-receive-action"
+                                           title="Receive incoming stock for {{ stock.item.name }}">
+                                            + Receive
+                                        </a>
+                                    {% endif %}
+                                    {% if perms.inventory.can_transfer_stock %}
+                                        <a href="{% url 'inventory:transfer_stock' %}?item={{ stock.item.id }}&source={{ stock.location.id }}"
+                                           class="inline-action-btn action-btn-transfer"
+                                           title="Transfer {{ stock.item.name }} to another location">
+                                            Transfer
+                                        </a>
+                                    {% endif %}
+                                </div>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <p class="empty">No low-stock records found. All items are currently above configured replenishment thresholds.</p>
+    {% endif %}
+</div>
+
+<!-- Stock by Location Breakdown Cards & Table -->
+<div class="panel">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; flex-wrap: wrap; gap: 8px;">
+        <div>
+            <h2 style="margin: 0;">Facility &amp; Location Overview</h2>
+            <div style="font-size: 12.5px; color: var(--text-muted); margin-top: 2px;">Active inventory distribution and low stock alerts across facilities.</div>
+        </div>
+        {% if perms.inventory.view_location %}
+            <a href="{% url 'inventory:location_list' %}" class="action-link" style="font-size: 13px;">
+                Manage Locations →
+            </a>
+        {% endif %}
+    </div>
+
+    <!-- Location Cards Grid -->
+    <div class="responsive-card-grid">
+        {% for location in location_summary %}
+            <div style="background: var(--bg-surface-subtle); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 16px; display: flex; flex-direction: column; justify-content: space-between;">
+                <div>
+                    <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px;">
+                        {% if perms.inventory.view_location %}
+                            <a href="{% url 'inventory:location_detail' location.id %}" class="action-link" style="font-size: 15px; font-weight: 700;">
+                                {{ location.name }}
+                            </a>
+                        {% else %}
+                            <span style="font-size: 15px; font-weight: 700; color: var(--navy-900);">{{ location.name }}</span>
+                        {% endif %}
+                        {% if location.is_central_stockroom %}
+                            <span class="badge-central">Central</span>
+                        {% elif location.type %}
+                            <span style="font-size: 11px; color: var(--text-muted); background: #e2e8f0; padding: 2px 6px; border-radius: 4px;">{{ location.get_type_display }}</span>
+                        {% endif %}
+                    </div>
+                    {% if location.description %}
+                        <p style="font-size: 12.5px; color: var(--text-secondary); margin: 0 0 12px 0;">{{ location.description|truncatewords:14 }}</p>
+                    {% endif %}
+                </div>
+
+                <div>
+                    <div style="display: flex; justify-content: space-between; border-top: 1px solid var(--border-subtle); padding-top: 10px; font-size: 12.5px;">
+                        <span>Items: <strong>{{ location.item_count|default_if_none:0 }}</strong></span>
+                        <span>Total Units: <strong>{{ location.total_units|default_if_none:0 }}</strong></span>
+                    </div>
+                    <div style="margin-top: 8px; display: flex; justify-content: space-between; align-items: center;">
+                        {% if location.low_stock_count > 0 %}
+                            <span style="color: var(--danger); font-size: 12px; font-weight: 700;">
+                                ⚠️ {{ location.low_stock_count }} Low Stock
+                            </span>
+                        {% else %}
+                            <span style="color: var(--success); font-size: 12px; font-weight: 600;">
+                                ✓ Stock Healthy
+                            </span>
+                        {% endif %}
+                        {% if perms.inventory.view_location %}
+                            <a href="{% url 'inventory:location_detail' location.id %}" class="action-link" style="font-size: 12px;">
+                                View Overview &rarr;
+                            </a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        {% empty %}
+            <p class="empty">No active locations found.</p>
+        {% endfor %}
+    </div>
+
+    <!-- Location Table Summary -->
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>Location</th>
+                    <th>Facility Type</th>
+                    <th style="text-align: right;">Unique Items</th>
+                    <th style="text-align: right;">Total Units</th>
+                    <th style="text-align: right;">Low-Stock Alerts</th>
+                    <th style="text-align: right;">Action</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for location in location_summary %}
+                    <tr>
+                        <td>
+                            {% if perms.inventory.view_location %}
+                                <a href="{% url 'inventory:location_detail' location.id %}" class="action-link">
+                                    <strong>{{ location.name }}</strong>
+                                </a>
+                            {% else %}
+                                <strong>{{ location.name }}</strong>
+                            {% endif %}
+                            {% if location.is_central_stockroom %}
+                                <span class="badge-central" style="margin-left: 6px;">Central Stockroom</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ location.get_type_display|default:"Standard" }}</td>
+                        <td style="text-align: right;">{{ location.item_count|default_if_none:0 }}</td>
+                        <td style="text-align: right;"><strong>{{ location.total_units|default_if_none:0 }}</strong></td>
+                        <td style="text-align: right;">
+                            {% if location.low_stock_count > 0 %}
+                                <span class="low-stock" style="font-weight: 700;">{{ location.low_stock_count }}</span>
+                            {% else %}
+                                <span style="color: var(--success); font-weight: 600;">0</span>
+                            {% endif %}
+                        </td>
+                        <td style="text-align: right;">
+                            {% if perms.inventory.view_location %}
+                                <a href="{% url 'inventory:location_detail' location.id %}" class="btn-outline" style="padding: 3px 9px; font-size: 12px;">
+                                    View Details
+                                </a>
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="6" class="empty">No active locations found.</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Recent Stock Transactions Panel -->
+<div class="panel">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; flex-wrap: wrap; gap: 8px;">
+        <h2 style="margin: 0;">Recent Stock Transactions</h2>
+        {% if perms.inventory.view_stocktransaction %}
+            <a href="{% url 'inventory:transaction_history' %}" class="action-link" style="font-size: 13px;">
+                View Full History →
+            </a>
+        {% endif %}
+    </div>
+
+    {% if recent_transactions %}
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Date &amp; Time</th>
+                        <th>Item</th>
+                        <th>Type</th>
+                        <th>Quantity</th>
+                        <th>Performed By</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for transaction in recent_transactions %}
+                        <tr>
+                            <td>
+                                {{ transaction.timestamp|date:"M d, Y" }}
+                                <span style="color: var(--text-muted); font-size: 12px; margin-left: 4px;">{{ transaction.timestamp|date:"H:i" }}</span>
+                            </td>
+                            <td>
+                                <a href="{% url 'inventory:inventory_item_detail' transaction.item.id %}" class="action-link">
+                                    {{ transaction.item.name }}
+                                </a>
+                            </td>
+                            <td>
+                                <span class="badge badge-correction">
+                                    {{ transaction.get_transaction_type_display }}
+                                </span>
+                            </td>
+                            <td><strong>{{ transaction.quantity }}</strong> {{ transaction.item.unit_of_measure }}</td>
+                            <td>{{ transaction.performed_by.username }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <p class="empty">No stock transactions have been recorded yet.</p>
+    {% endif %}
+</div>
+
+{% endblock %}

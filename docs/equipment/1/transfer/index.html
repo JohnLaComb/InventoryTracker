@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <script>window.STATIC_DEMO = {"root": "../../../", "datasets": {"general_business": "general-business", "grocery_store": "grocery-store", "it_equipment": "it-equipment", "office_supplies": "office-supplies", "empty": "empty"}, "tutorial": {"is_demo": true, "role": "administrator", "status": "not_started", "current_step": 1, "total_steps": 22, "steps": [{"step": 1, "title": "Welcome to Inventory Tracker", "badge": "Overview", "highlight": ".site-header", "description": "Welcome to the inventory tracking system. As a Viewer, you have full visibility to inspect stock levels, search items, view locations, and review transaction history across the organization without modifying records.", "tip": "You can revisit this walkthrough at any time by selecting 'Help & Tutorial' in your account menu.", "total_steps": 22}, {"step": 2, "title": "Operations Dashboard", "badge": "Dashboard", "highlight": ".dashboard-cards", "description": "The dashboard provides an instant summary of overall inventory health. Monitor total items tracked, items requiring replenishment, central storage levels, and active audit progress banners.", "tip": "Click on the 'Low Stock Alerts' card on the dashboard to immediately filter items below their minimum threshold.", "total_steps": 22}, {"step": 3, "title": "Browsing Inventory", "badge": "Catalog", "highlight": "[aria-controls=\"nav-sub-inventory\"]", "description": "Navigate to Inventory > All Items to browse the full product catalog. The table displays current quantities across facilities, measurement units, and low-stock indicators.", "tip": "Use the column headers to sort by item name, category, or available quantity.", "total_steps": 22}, {"step": 4, "title": "Search & Category Filters", "badge": "Navigation", "highlight": ".filters", "description": "Quickly locate specific items using the search bar or filter by category and location. You can isolate active low-stock deficits with a single click.", "tip": "Combine category filters with the 'Low stock only' checkbox to focus on replenishment priorities.", "total_steps": 22}, {"step": 5, "title": "Item Details & Locations", "badge": "Details", "highlight": ".page-container", "description": "Click any item name to view its detailed specifications, unit of measure, low-stock threshold, and exact breakdown of quantities stored at each facility location.", "tip": "The item detail page also lists the recent transaction history specifically for that product.", "total_steps": 22}, {"step": 6, "title": "Facility Locations", "badge": "Locations", "highlight": "[aria-controls=\"nav-sub-inventory\"]", "description": "Under Inventory > Locations, review all active warehouse facilities, storage closets, retail counters, and department rooms. Click any location to see its complete stock list.", "tip": "Central stockrooms are highlighted with a dedicated badge indicating primary distribution hubs.", "total_steps": 22}, {"step": 7, "title": "Equipment Registry", "badge": "Equipment", "highlight": "[aria-controls=\"nav-sub-equipment\"]", "description": "Under the Equipment menu, inspect individually tracked physical assets (such as barcode scanners, receipt printers, and monitors). Review asset tags, serial numbers, conditions, and current assignments.", "tip": "Equipment assets are tracked individually with sequential tags (e.g., EQ-00001) separate from bulk stock.", "total_steps": 22}, {"step": 8, "title": "Transaction History & Audit Trails", "badge": "Audit Log", "highlight": "[aria-controls=\"nav-sub-operations\"]", "description": "Review the permanent audit trail under Operations > Transaction History. Every incoming receipt, issue, transfer, return, and count adjustment is recorded with user identity, timestamp, and reason.", "tip": "Transaction history is immutable and provides complete transparency for financial and inventory auditing.", "total_steps": 22}, {"step": 9, "title": "Receiving Inbound Stock", "badge": "Stock Operations", "highlight": "[aria-controls=\"nav-sub-operations\"]", "description": "When vendor shipments or purchase orders arrive, use Operations > Receive Stock. Select the destination location, enter the verified quantity, and provide a clear operational reason.", "tip": "Always verify packing slip quantities before submitting an inbound receiving transaction.", "total_steps": 22}, {"step": 10, "title": "Issuing Stock for Operations", "badge": "Stock Operations", "highlight": "[aria-controls=\"nav-sub-operations\"]", "description": "When supplies or consumables leave storage for daily operations, customer use, or department work, record an Issue Stock movement to decrement the location's stock level.", "tip": "Stock cannot be issued below zero; the system will prevent negative inventory.", "total_steps": 22}, {"step": 11, "title": "Transferring Between Locations", "badge": "Stock Operations", "highlight": "[aria-controls=\"nav-sub-operations\"]", "description": "Use Transfer Stock when relocating inventory from central warehouse storage to a retail counter, kitchen, or branch closet. Both source and destination quantities update atomically.", "tip": "Transfers create a linked audit pair ensuring no stock is lost in transit.", "total_steps": 22}, {"step": 12, "title": "Processing Stock Returns", "badge": "Stock Operations", "highlight": "[aria-controls=\"nav-sub-operations\"]", "description": "If previously issued supplies or unused materials are returned to storage, use Return Stock to return the units into inventory and maintain accurate usage tracking.", "tip": "Always record the department or reason for the return in the required explanation field.", "total_steps": 22}, {"step": 13, "title": "Authorized Stock Corrections", "badge": "Stock Operations", "highlight": "[aria-controls=\"nav-sub-operations\"]", "description": "Stock Corrections should only be used to correct a verified discrepancy (such as damaged goods or broken items). It is an audit adjustment, never a substitute for normal receipts or issues.", "tip": "Corrections require specifying direction ('IN' for surplus, 'OUT' for shrinkage) and a detailed audit reason.", "total_steps": 22}, {"step": 14, "title": "Physical Inventory Counts", "badge": "Audits", "highlight": "[aria-controls=\"nav-sub-operations\"]", "description": "Under Operations > Physical Counts, initiate a count session for a location. Staff record physically counted quantities. The system compares counts against snapshot levels and flags discrepancies for review.", "tip": "If live stock moves while a count is pending, the system provides a live movement warning to administrators.", "total_steps": 22}, {"step": 15, "title": "Deploying & Assigning Equipment", "badge": "Equipment", "highlight": "[aria-controls=\"nav-sub-equipment\"]", "description": "Under Equipment, staff can deploy available devices by assigning them to specific workstations, retail counters, or custodians. The asset status transitions from Available to Assigned.", "tip": "Always verify the device's physical asset tag before assigning it to a new location.", "total_steps": 22}, {"step": 16, "title": "Equipment Transfers & Returns", "badge": "Equipment", "highlight": "[aria-controls=\"nav-sub-equipment\"]", "description": "When equipment needs to be moved between stations or returned to IT storage, use the Transfer Equipment or Return to Storage actions on the asset detail page.", "tip": "Returning an asset to storage automatically sets its status back to Available.", "total_steps": 22}, {"step": 17, "title": "Maintenance, Damage & Swaps", "badge": "Equipment", "highlight": "[aria-controls=\"nav-sub-equipment\"]", "description": "If a device malfunctions, staff can Report Fault / Damage, transitioning it to In Maintenance. Staff can also record operational notes or swap damaged equipment with an available replacement.", "tip": "When swapping equipment, the damaged unit moves to maintenance while the replacement is assigned atomically.", "total_steps": 22}, {"step": 18, "title": "Catalog & Item Administration", "badge": "Administration", "highlight": "[aria-controls=\"nav-sub-inventory\"]", "description": "Administrators can create new inventory products, configure units of measure, set low-stock thresholds, edit specifications, and safely deactivate discontinued items.", "tip": "Deactivating items preserves all historical transactions while hiding discontinued products from daily operations.", "total_steps": 22}, {"step": 19, "title": "Category & Location Management", "badge": "Administration", "highlight": "[aria-controls=\"nav-sub-inventory\"]", "description": "Create and organize business departments, product categories, and physical facilities. Designate central distribution stockrooms to guide replenishment flows.", "tip": "Use the Business Setup & Templates page under the Administration menu to quickly initialize new departments.", "total_steps": 22}, {"step": 20, "title": "Equipment Analytics & Governance", "badge": "Administration", "highlight": "[aria-controls=\"nav-sub-equipment\"]", "description": "Access the Equipment Analytics dashboard to monitor asset distribution, operational availability rates, warranty expirations, and repair histories. Decommission retired assets safely.", "tip": "Export equipment CSV reports for corporate insurance and financial asset audits.", "total_steps": 22}, {"step": 21, "title": "User Accounts & Role Permissions", "badge": "Administration", "highlight": "[aria-controls=\"nav-sub-admin\"]", "description": "Under Administration > User Management, create employee user accounts and assign application roles: Viewer (read-only), Staff (operational transactions), or Administrator (full management).", "tip": "Always follow the principle of least privilege: assign Staff role to warehouse operators and Viewer role to auditors.", "total_steps": 22}, {"step": 22, "total_steps": 22, "title": "Administrator Onboarding Complete!", "badge": "Finished", "highlight": ".site-header", "description": "You are fully equipped to manage inventory, oversee stock movements, configure facilities, and administer user accounts. Replay this walkthrough anytime via the user menu.", "tip": "Visit the Business Setup & Templates page if you want to quickly add pre-built industry categories."}]}};</script>
+    <script src="../../../assets/static-demo.js"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <script src="../../../assets/f2cfac55bb33.js"></script>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>&#128230;</text></svg>">
+    <title>Transfer Equipment: EQ-00001 | Inventory Tracker</title>
+
+    <link rel="stylesheet" href="../../../assets/0583010f60fd.css">
+</head>
+
+<body>
+
+
+<div class="demo-mode-banner" role="banner" aria-label="Demonstration Mode Banner">
+    <div class="demo-banner-inner">
+        <div class="demo-banner-badge-group">
+            <span class="demo-badge-pulse" aria-hidden="true"></span>
+            <span class="demo-banner-title">DEMONSTRATION MODE</span>
+            <span class="demo-banner-sub">Isolated Sandbox &bull; Sample Data</span>
+        </div>
+        
+        <div class="demo-banner-controls">
+            <form method="POST" action="#" data-preview class="demo-role-form" style="display: inline-flex; align-items: center; margin: 0; gap: 6px;">
+                
+                <input type="hidden" name="next" value="/demo/equipment/1/transfer/">
+                <span class="demo-role-label">Active Role:</span>
+                <div class="demo-role-buttons" role="radiogroup" aria-label="Simulated Demonstration Role">
+                    <button type="submit" name="role" value="viewer" class="demo-role-btn " title="Switch to Viewer (Read-only)">
+                        Viewer
+                    </button>
+                    <button type="submit" name="role" value="staff" class="demo-role-btn " title="Switch to Staff (Operations & stock movements)">
+                        Staff
+                    </button>
+                    <button type="submit" name="role" value="administrator" class="demo-role-btn is-active" title="Switch to Administrator (Full access & settings)">
+                        Admin
+                    </button>
+                </div>
+            </form>
+
+            <div class="demo-banner-actions" style="display: inline-flex; align-items: center; gap: 8px;">
+                <a href="../../../index.html" class="demo-btn-reset" title="Restore sample data to original demonstration baseline">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+                    Reset Demo
+                </a>
+                <a href="#" data-preview class="demo-btn-exit" title="Exit demonstration mode and return to business sign-in">
+                    Exit Demo
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<header class="site-header">
+    <div class="header-inner">
+        <a href="../../../index.html" class="brand-group">
+            <span class="brand-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>
+            </span>
+            <span class="brand-title">Inventory Tracker</span>
+            <span class="brand-tag">Ops</span>
+        </a>
+
+        
+            <div class="header-right">
+                <!-- User identity: shown on desktop, hidden on mobile <= 768px -->
+                <div class="user-identity header-user-identity">
+                    <span class="user-avatar" title="demo_administrator">D</span>
+                    <span class="user-identity-text">Signed in as <strong>demo_administrator</strong></span>
+                    
+                        <span class="role-badge role-administrator">Administrator</span>
+                    
+                </div>
+
+                <!-- Header Actions: theme toggle, desktop account links, and mobile hamburger button -->
+                <div class="header-actions">
+                    <button id="theme-toggle" class="theme-toggle-btn" type="button" aria-label="Toggle color theme" title="Switch between dark and light appearance">
+                        <span id="theme-toggle-icon">🌙</span>
+                        <span id="theme-toggle-label">Dark</span>
+                    </button>
+
+                    <div class="desktop-account-links">
+                        <button type="button" class="user-link btn-replay-tutorial" style="background: none; border: none; cursor: pointer; padding: 0; font-family: inherit; font-size: inherit; color: inherit;" title="Open interactive onboarding walkthrough">Help &amp; Tutorial</button>
+                        
+                        <form method="post" action="#" data-preview class="logout-form" style="display: inline; margin: 0;">
+                            
+                            <button type="submit" class="btn-logout">Log out</button>
+                        </form>
+                    </div>
+
+                    <button id="mobile-menu-btn" class="mobile-nav-toggle" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="site-nav">
+                        <span class="hamburger-box" aria-hidden="true">
+                            <span class="hamburger-line"></span>
+                            <span class="hamburger-line"></span>
+                            <span class="hamburger-line"></span>
+                        </span>
+                    </button>
+                </div>
+            </div>
+        
+    </div>
+</header>
+
+
+<nav id="site-nav" class="main-navigation" aria-label="Main Navigation">
+    <div class="navigation-inner">
+        <!-- Mobile User Account Card (visible only on mobile <= 768px) -->
+        <div class="mobile-user-card">
+            <div class="mobile-user-identity">
+                <span class="user-avatar" title="demo_administrator">D</span>
+                <div class="mobile-user-info">
+                    <span class="mobile-user-name">demo_administrator</span>
+                    
+                        <span class="role-badge role-administrator">Administrator</span>
+                    
+                </div>
+            </div>
+            <div class="mobile-user-actions">
+                <button type="button" class="btn-mobile-account btn-replay-tutorial" style="cursor: pointer;">Help &amp; Tutorial</button>
+                
+                <form method="post" action="#" data-preview class="logout-form" style="display: inline; margin: 0; flex: 1 1 auto;">
+                    
+                    <button type="submit" class="btn-mobile-account btn-mobile-logout">Log out</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Navigation Menu Container -->
+        <div class="nav-menu" role="menubar">
+            <!-- 1. Dashboard -->
+            <div class="nav-item">
+                <a href="../../../index.html"
+                   class="nav-link "
+                   role="menuitem">
+                    <span class="nav-item-content">
+                        <span class="nav-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="14" width="7" height="7" rx="1"></rect><rect x="3" y="14" width="7" height="7" rx="1"></rect></svg>
+                        </span>
+                        <span class="nav-label">Dashboard</span>
+                    </span>
+                </a>
+            </div>
+
+            <!-- 2. Inventory (Expandable) -->
+            <div class="nav-item nav-dropdown ">
+                <button type="button"
+                        class="nav-dropdown-toggle "
+                        aria-expanded="false"
+                        aria-haspopup="true"
+                        aria-controls="nav-sub-inventory">
+                    <span class="nav-item-content">
+                        <span class="nav-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><path d="M3.27 6.96L12 12.01l8.73-5.05"></path><path d="M12 22.08V12"></path></svg>
+                        </span>
+                        <span class="nav-label">Inventory</span>
+                    </span>
+                    <span class="nav-arrow" aria-hidden="true">
+                        <svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                    </span>
+                </button>
+                <div id="nav-sub-inventory" class="nav-dropdown-menu" role="menu">
+                    <a href="../../../inventory/index.html"
+                       class="nav-sub-link "
+                       role="menuitem">
+                        All Inventory Items
+                    </a>
+                    
+                        <a href="../../../categories/index.html"
+                           class="nav-sub-link "
+                           role="menuitem">
+                            Categories
+                        </a>
+                    
+                    
+                        <a href="../../../locations/index.html"
+                           class="nav-sub-link "
+                           role="menuitem">
+                            Locations
+                        </a>
+                    
+                </div>
+            </div>
+
+            <!-- 3. Equipment (Expandable) -->
+            
+            <div class="nav-item nav-dropdown is-active is-expanded">
+                <button type="button"
+                        class="nav-dropdown-toggle active"
+                        aria-expanded="true"
+                        aria-haspopup="true"
+                        aria-controls="nav-sub-equipment">
+                    <span class="nav-item-content">
+                        <span class="nav-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect><line x1="8" y1="21" x2="16" y2="21"></line><line x1="12" y1="17" x2="12" y2="21"></line></svg>
+                        </span>
+                        <span class="nav-label">Equipment</span>
+                    </span>
+                    <span class="nav-arrow" aria-hidden="true">
+                        <svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                    </span>
+                </button>
+                <div id="nav-sub-equipment" class="nav-dropdown-menu" role="menu">
+                    <a href="../../index.html"
+                       class="nav-sub-link active"
+                       role="menuitem">
+                        All Equipment
+                    </a>
+                    <a href="../../dashboard/index.html"
+                       class="nav-sub-link "
+                       role="menuitem">
+                        Equipment Analytics
+                    </a>
+                </div>
+            </div>
+            
+
+            <!-- 4. Operations (Expandable) -->
+            
+            <div class="nav-item nav-dropdown ">
+                <button type="button"
+                        class="nav-dropdown-toggle "
+                        aria-expanded="false"
+                        aria-haspopup="true"
+                        aria-controls="nav-sub-operations">
+                    <span class="nav-item-content">
+                        <span class="nav-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24"><polyline points="17 1 21 5 17 9"></polyline><path d="M3 11V9a4 4 0 0 1 4-4h14"></path><polyline points="7 23 3 19 7 15"></polyline><path d="M21 13v2a4 4 0 0 1-4 4H3"></path></svg>
+                        </span>
+                        <span class="nav-label">Operations</span>
+                    </span>
+                    <span class="nav-arrow" aria-hidden="true">
+                        <svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                    </span>
+                </button>
+                <div id="nav-sub-operations" class="nav-dropdown-menu" role="menu">
+                    
+                        <div class="nav-menu-header">Stock Operations</div>
+                        
+                            <a href="../../../receive/index.html"
+                               class="nav-sub-link "
+                               role="menuitem">
+                                Receive Stock
+                            </a>
+                        
+                        
+                            <a href="../../../issue/index.html"
+                               class="nav-sub-link "
+                               role="menuitem">
+                                Issue Stock
+                            </a>
+                        
+                        
+                            <a href="../../../transfer/index.html"
+                               class="nav-sub-link "
+                               role="menuitem">
+                                Transfer Stock
+                            </a>
+                        
+                        
+                            <a href="../../../return/index.html"
+                               class="nav-sub-link "
+                               role="menuitem">
+                                Return Stock
+                            </a>
+                        
+                        
+                            <a href="../../../correct/index.html"
+                               class="nav-sub-link "
+                               role="menuitem">
+                                Correct Stock
+                            </a>
+                        
+                    
+
+                    
+                        <div class="nav-menu-header nav-menu-divider">
+                            Records &amp; Audits
+                        </div>
+                        
+                            <a href="../../../history/index.html"
+                               class="nav-sub-link "
+                               role="menuitem">
+                                Transaction History
+                            </a>
+                        
+                        
+                            <a href="../../../counts/index.html"
+                               class="nav-sub-link "
+                               role="menuitem">
+                                Physical Counts
+                            </a>
+                        
+                    
+                </div>
+            </div>
+            
+
+            <!-- 5. Administration (Expandable) -->
+            
+            <div class="nav-item nav-dropdown ">
+                <button type="button"
+                        class="nav-dropdown-toggle "
+                        aria-expanded="false"
+                        aria-haspopup="true"
+                        aria-controls="nav-sub-admin">
+                    <span class="nav-item-content">
+                        <span class="nav-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+                        </span>
+                        <span class="nav-label">Administration</span>
+                    </span>
+                    <span class="nav-arrow" aria-hidden="true">
+                        <svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                    </span>
+                </button>
+                <div id="nav-sub-admin" class="nav-dropdown-menu" role="menu">
+                    <a href="../../../users/index.html"
+                       class="nav-sub-link "
+                       role="menuitem">
+                        User Management
+                    </a>
+                    <a href="../../../starter-templates/index.html"
+                       class="nav-sub-link "
+                       role="menuitem">
+                        Setup &amp; Templates
+                    </a>
+                </div>
+            </div>
+            
+        </div>
+    </div>
+</nav>
+
+
+<main class="page-container">
+
+    
+
+    
+<div style="margin-bottom: 14px;">
+    <a href="../index.html" class="action-link" style="text-decoration: none; font-size: 13.5px; font-weight: 500; color: var(--primary);">
+        &larr; Back to EQ-00001 Details
+    </a>
+</div>
+
+<div class="page-header">
+    <div class="page-header-text">
+        <h1>Transfer Equipment: EQ-00001</h1>
+        <p class="subtitle">
+            
+                Relocate this equipment to a new department, room, or facility.
+            
+        </p>
+    </div>
+</div>
+
+<div class="panel" style="max-width: 680px; margin: 0 auto;">
+    <!-- Asset Summary Header Box -->
+    <div style="display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; background: var(--bg-surface-subtle); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); margin-bottom: 20px; flex-wrap: wrap; gap: 10px;">
+        <div>
+            <div style="font-size: 11px; text-transform: uppercase; font-weight: 700; color: var(--text-secondary); letter-spacing: 0.05em;">Target Equipment</div>
+            <div style="font-size: 16px; font-weight: 700; color: var(--navy-900);">EQ-00001 &mdash; Thermal Receipt Printer (Epson TM-T88VI)</div>
+        </div>
+        <div style="text-align: right;">
+            <div style="font-size: 12px; color: var(--text-secondary);">Current Location: <strong>POS Station 01</strong></div>
+            <div style="font-size: 12px; color: var(--text-secondary);">Current Status: <strong>Assigned</strong></div>
+        </div>
+    </div>
+
+    
+
+    <form method="post">
+        
+
+        
+
+        <div style="display: flex; flex-direction: column; gap: 16px;">
+            
+                <div class="field ">
+                    
+                        <label for="id_location" style="display: block; font-weight: 600; font-size: 13.5px; margin-bottom: 4px; color: var(--navy-900);">
+                            New Location
+                            <span style="color: #dc2626;">*</span>
+                        </label>
+                        <select name="location" required id="id_location">
+  <option value="">- Select an option -</option>
+
+  <option value="8">Grocery Sales Floor</option>
+
+  <option value="7">Grocery Stockroom</option>
+
+  <option value="6">Guest Services Desk</option>
+
+  <option value="2">IT Office &amp; Lab</option>
+
+  <option value="1">Main Storage Hub</option>
+
+  <option value="3">Maintenance Room</option>
+
+  <option value="4" selected>POS Station 01</option>
+
+  <option value="5">POS Station 02</option>
+
+</select>
+                    
+
+                    
+
+                    
+                </div>
+            
+                <div class="field ">
+                    
+                        <label for="id_department_or_station" style="display: block; font-weight: 600; font-size: 13.5px; margin-bottom: 4px; color: var(--navy-900);">
+                            New Workstation / Department
+                            
+                        </label>
+                        <input type="text" name="department_or_station" value="POS Station 01 Main Register" placeholder="e.g. Customer Service Desk" maxlength="100" id="id_department_or_station">
+                    
+
+                    
+
+                    
+                </div>
+            
+                <div class="field ">
+                    
+                        <label for="id_reason" style="display: block; font-weight: 600; font-size: 13.5px; margin-bottom: 4px; color: var(--navy-900);">
+                            Transfer Reason
+                            <span style="color: #dc2626;">*</span>
+                        </label>
+                        <textarea name="reason" cols="40" rows="2" placeholder="Explain reason for relocating equipment..." required id="id_reason">
+</textarea>
+                    
+
+                    
+
+                    
+                </div>
+            
+        </div>
+
+        <div style="margin-top: 24px; display: flex; gap: 10px; align-items: center; justify-content: flex-end;">
+            <a href="../index.html" class="btn-secondary">Cancel</a>
+            <button type="submit" class="btn" >
+                Transfer Location
+            </button>
+        </div>
+    </form>
+</div>
+
+
+</main>
+
+<script src="../../../assets/2e6624669be7.js"></script>
+
+<script src="../../../assets/ecfc09f7edc7.js"></script>
+
+<!-- Interactive Role-Based Onboarding Tutorial Modal -->
+<link rel="stylesheet" href="../../../assets/c859d2b6ce7e.css">
+
+<div id="tutorial-modal-overlay" class="tutorial-overlay" style="display: none;" role="region" aria-label="Interactive Onboarding Guide" aria-labelledby="tut-title">
+    <div id="tutorial-card-el" class="tutorial-card">
+        <div class="tutorial-header">
+            <div class="tutorial-header-left">
+                <span id="tut-badge" class="tutorial-badge">Overview</span>
+                <span class="tutorial-step-counter">
+                    Step <span id="tut-curr">1</span> of <span id="tut-total">9</span>
+                </span>
+            </div>
+            <div class="tutorial-header-actions">
+                <button id="tut-btn-min" type="button" class="btn-tutorial-icon" title="Minimize or expand guide" aria-label="Minimize or expand guide">
+                    &minus;
+                </button>
+                <button id="tut-btn-close-x" type="button" class="btn-tutorial-icon" title="Close tutorial" aria-label="Close tutorial">
+                    &times;
+                </button>
+            </div>
+        </div>
+
+        <div class="tutorial-progress-track">
+            <div id="tut-progress-fill" class="tutorial-progress-fill" style="width: 10%;"></div>
+        </div>
+
+        <div class="tutorial-body">
+            <h2 id="tut-title" class="tutorial-title">Welcome to Inventory Tracker</h2>
+            <p id="tut-desc" class="tutorial-desc">
+                Welcome to the inventory system walkthrough.
+            </p>
+            <div id="tut-tip-box" class="tutorial-tip-box">
+                <span class="tutorial-tip-icon" aria-hidden="true">💡</span>
+                <span id="tut-tip-text">Tip text goes here.</span>
+            </div>
+        </div>
+
+        <div class="tutorial-footer">
+            <button id="tut-btn-skip" type="button" class="btn-tutorial-skip">
+                Skip
+            </button>
+            <div class="tutorial-nav-group">
+                <button id="tut-btn-prev" type="button" class="btn-tutorial-prev" disabled>
+                    &larr; Prev
+                </button>
+                <button id="tut-btn-next" type="button" class="btn-tutorial-next">
+                    Next &rarr;
+                </button>
+                <button id="tut-btn-finish" type="button" class="btn-tutorial-finish" style="display: none;">
+                    Finish &rarr;
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="../../../assets/c492b9af494e.js"></script>
+
+<script src="../../../assets/e3eee844742a.js"></script>
+</body>
+</html>

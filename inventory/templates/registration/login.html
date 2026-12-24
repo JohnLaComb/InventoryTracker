@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <script>
+        (function() {
+            try {
+                var theme = localStorage.getItem('theme');
+                if (!theme) {
+                    theme = (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light';
+                }
+                document.documentElement.setAttribute('data-theme', theme);
+            } catch (e) {}
+        })();
+    </script>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>&#128230;</text></svg>">
+    <title>Log In | Inventory Tracker</title>
+
+    <style>
+        :root, [data-theme="light"] {
+            --bg-body: #f8fafc;
+            --navy-950: #0a0f1d;
+            --navy-900: #0f172a;
+            --navy-800: #1e293b;
+            --primary: #2563eb;
+            --primary-hover: #1d4ed8;
+            --text-main: #0f172a;
+            --text-secondary: #475569;
+            --text-muted: #64748b;
+            --border-subtle: #e2e8f0;
+            --border-strong: #cbd5e1;
+            --danger: #dc2626;
+            --danger-bg: #fef2f2;
+            --danger-border: #fecaca;
+            --danger-text: #991b1b;
+            --radius-md: 6px;
+            --radius-lg: 10px;
+            --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.07), 0 2px 4px -2px rgba(0, 0, 0, 0.05);
+
+            --safe-right: env(safe-area-inset-right, 0px);
+            --safe-left: env(safe-area-inset-left, 0px);
+        }
+
+        [data-theme="dark"] {
+            --bg-body: #0a0f1d;
+            --navy-950: #ffffff;
+            --navy-900: #f1f5f9;
+            --navy-800: #e2e8f0;
+            --primary: #3b82f6;
+            --primary-hover: #60a5fa;
+            --text-main: #f1f5f9;
+            --text-secondary: #cbd5e1;
+            --text-muted: #94a3b8;
+            --border-subtle: #1f2937;
+            --border-strong: #374151;
+            --danger: #ef4444;
+            --danger-bg: rgba(127, 29, 29, 0.25);
+            --danger-border: #991b1b;
+            --danger-text: #f87171;
+        }
+
+        .theme-toggle-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            background: rgba(255, 255, 255, 0.1);
+            color: #e2e8f0;
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            border-radius: 9999px;
+            padding: 5px 11px;
+            min-height: 34px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            white-space: nowrap;
+            touch-action: manipulation;
+        }
+
+        .theme-toggle-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+            color: #ffffff;
+            border-color: rgba(255, 255, 255, 0.3);
+        }
+
+        .theme-toggle-btn:focus-visible {
+            outline: 2px solid #60a5fa;
+            outline-offset: 2px;
+        }
+
+        [data-theme="dark"] .login-card {
+            background: #111827;
+            border-color: #1f2937;
+        }
+
+        [data-theme="dark"] .login-card h1 {
+            color: #f1f5f9;
+        }
+
+        [data-theme="dark"] form p label {
+            color: #e2e8f0;
+        }
+
+        [data-theme="dark"] form p input[type="text"],
+        [data-theme="dark"] form p input[type="password"] {
+            background: #1f2937;
+            color: #f1f5f9;
+            border-color: #374151;
+        }
+
+        [data-theme="dark"] .site-header {
+            background: #060a12;
+            border-bottom-color: rgba(255, 255, 255, 0.06);
+        }
+
+        html {
+            box-sizing: border-box;
+            -webkit-text-size-adjust: 100%;
+        }
+
+        *, *::before, *::after {
+            box-sizing: inherit;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            margin: 0;
+            background: var(--bg-body);
+            color: var(--text-main);
+            min-height: 100vh;
+            line-height: 1.5;
+            -webkit-font-smoothing: antialiased;
+            width: 100%;
+            min-width: 0;
+        }
+
+        .site-header {
+            background: var(--navy-900);
+            color: white;
+            padding: 12px 24px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            width: 100%;
+        }
+
+        .header-inner {
+            max-width: 1240px;
+            margin: auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            width: 100%;
+            min-width: 0;
+        }
+
+        .brand-group {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-decoration: none;
+            color: white;
+            min-width: 0;
+        }
+
+        .brand-icon {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 34px;
+            height: 34px;
+            background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+            border-radius: var(--radius-md);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.25);
+            flex-shrink: 0;
+        }
+
+        .brand-icon svg {
+            width: 20px;
+            height: 20px;
+            fill: none;
+            stroke: white;
+            stroke-width: 2;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
+        .brand-title {
+            font-size: 19px;
+            font-weight: 700;
+            color: #ffffff;
+            letter-spacing: -0.01em;
+            white-space: nowrap;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-shrink: 0;
+        }
+
+        .login-wrapper {
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            padding: 60px 20px;
+            width: 100%;
+            min-width: 0;
+        }
+
+        .login-card {
+            background: white;
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-md);
+            padding: 36px 40px;
+            width: 100%;
+            max-width: 440px;
+            min-width: 0;
+            box-sizing: border-box;
+        }
+
+        .login-card h1 {
+            margin: 0 0 6px;
+            font-size: 22px;
+            font-weight: 700;
+            color: var(--navy-900);
+            letter-spacing: -0.01em;
+        }
+
+        .login-subtitle {
+            color: var(--text-secondary);
+            margin: 0 0 24px;
+            font-size: 14px;
+        }
+
+        .error-message {
+            background: var(--danger-bg);
+            border: 1px solid var(--danger-border);
+            border-left: 4px solid var(--danger);
+            border-radius: var(--radius-md);
+            color: var(--danger-text);
+            padding: 10px 14px;
+            margin-bottom: 20px;
+            font-size: 13.5px;
+            font-weight: 500;
+        }
+
+        [data-theme="dark"] input::placeholder {
+            color: #94a3b8;
+            opacity: 1;
+        }
+
+        form p {
+            margin: 0 0 16px;
+            min-width: 0;
+        }
+
+        form p label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 6px;
+            font-size: 13.5px;
+            color: var(--navy-900);
+        }
+
+        form p input[type="text"],
+        form p input[type="password"] {
+            width: 100%;
+            max-width: 100%;
+            min-width: 0;
+            padding: 10px 12px;
+            border: 1px solid var(--border-strong);
+            border-radius: var(--radius-md);
+            font-size: 14px;
+            background: white;
+            color: var(--text-main);
+            transition: border-color 0.15s, box-shadow 0.15s;
+            box-sizing: border-box;
+        }
+
+        form p input[type="text"]:focus,
+        form p input[type="password"]:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+        }
+
+        .login-submit {
+            width: 100%;
+            padding: 11px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: var(--radius-md);
+            font-size: 14.5px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 10px;
+            transition: background 0.15s;
+            min-height: 44px;
+            touch-action: manipulation;
+        }
+
+        .login-submit:hover {
+            background: var(--primary-hover);
+        }
+
+        @media (max-width: 480px) {
+            .site-header {
+                padding: 10px max(14px, var(--safe-left)) 10px max(14px, var(--safe-right));
+            }
+
+            .login-wrapper {
+                padding: 30px 14px;
+            }
+
+            .login-card {
+                padding: 24px 18px;
+            }
+
+            .brand-title {
+                font-size: 17px;
+            }
+        }
+
+        @media (max-width: 360px) {
+            .site-header {
+                padding: 8px 10px;
+            }
+
+            .login-wrapper {
+                padding: 20px 10px;
+            }
+
+            .login-card {
+                padding: 20px 14px;
+            }
+
+            .brand-icon {
+                width: 30px;
+                height: 30px;
+            }
+
+            .brand-title {
+                font-size: 15px;
+            }
+
+            .theme-toggle-btn {
+                padding: 4px 8px;
+                font-size: 11px;
+            }
+        }
+
+        .demo-callout-card {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+            border-top: 3px solid #f59e0b;
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-sm);
+            padding: 22px 24px;
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        [data-theme="dark"] .demo-callout-card {
+            background: #111827;
+            border-color: #1f2937;
+            border-top-color: #d97706;
+        }
+
+        .btn-demo-explore {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            padding: 10px 14px;
+            background: rgba(37, 99, 235, 0.1);
+            color: var(--primary);
+            border: 1px solid var(--primary-border);
+            border-radius: var(--radius-md);
+            font-size: 13.5px;
+            font-weight: 600;
+            text-decoration: none;
+            transition: all 0.15s ease;
+            box-sizing: border-box;
+        }
+
+        .btn-demo-explore:hover {
+            background: var(--primary);
+            color: #ffffff;
+        }
+
+        [data-theme="dark"] .btn-demo-explore {
+            background: rgba(59, 130, 246, 0.15);
+            color: #93c5fd;
+            border-color: #1d4ed8;
+        }
+
+        [data-theme="dark"] .btn-demo-explore:hover {
+            background: #2563eb;
+            color: #ffffff;
+        }
+    </style>
+</head>
+<body>
+
+<header class="site-header">
+    <div class="header-inner">
+        <div class="brand-group">
+            <span class="brand-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>
+            </span>
+            <span class="brand-title">Inventory Tracker</span>
+        </div>
+        <div class="header-actions">
+            <button id="theme-toggle" class="theme-toggle-btn" type="button" aria-label="Toggle color theme" title="Switch between dark and light appearance">
+                <span id="theme-toggle-icon">🌙</span>
+                <span id="theme-toggle-label">Dark</span>
+            </button>
+        </div>
+    </div>
+</header>
+
+<div class="login-wrapper">
+    <div style="display: flex; flex-direction: column; gap: 20px; width: 100%; max-width: 440px; min-width: 0;">
+        <div class="login-card" style="max-width: 100%;">
+            <h1>Sign In</h1>
+            <p class="login-subtitle">Enter your credentials to access the Business Environment.</p>
+
+            {% if form.errors %}
+                <div class="error-message">
+                    Your username or password was incorrect. Please try again.
+                </div>
+            {% endif %}
+
+            <form method="post">
+                {% csrf_token %}
+                {{ form.as_p }}
+
+                <input type="hidden" name="next" value="{{ next }}">
+
+                <button type="submit" class="login-submit">Log In to Business</button>
+            </form>
+        </div>
+
+        <!-- Demonstration Environment Callout Card -->
+        <div class="demo-callout-card">
+            <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px;">
+                <div style="display: flex; align-items: center; gap: 8px;">
+                    <span style="width: 8px; height: 8px; border-radius: 50%; background: #10b981; display: inline-block;"></span>
+                    <strong style="font-size: 13.5px; color: var(--navy-900); text-transform: uppercase; letter-spacing: 0.04em;">Demonstration Sandbox</strong>
+                </div>
+                <span style="font-size: 11px; background: rgba(245, 158, 11, 0.15); color: #d97706; padding: 2px 7px; border-radius: var(--radius-sm); font-weight: 700;">No Login Required</span>
+            </div>
+            <p style="margin: 0 0 14px 0; font-size: 13.5px; color: var(--text-secondary); line-height: 1.45;">
+                Explore an isolated reference sandbox prepopulated with realistic grocery, IT, and office inventory. Try workflows as Viewer, Staff, or Administrator.
+            </p>
+            <a href="{% url 'demo:dashboard' %}" class="btn-demo-explore">
+                Explore Demonstration Environment &rarr;
+            </a>
+        </div>
+    </div>
+</div>
+
+<script>
+    (function() {
+        var toggleBtn = document.getElementById('theme-toggle');
+        var toggleIcon = document.getElementById('theme-toggle-icon');
+        var toggleLabel = document.getElementById('theme-toggle-label');
+
+        function updateToggleUI(theme) {
+            if (theme === 'dark') {
+                if (toggleIcon) toggleIcon.textContent = '☀️';
+                if (toggleLabel) toggleLabel.textContent = 'Light';
+                if (toggleBtn) {
+                    toggleBtn.setAttribute('title', 'Switch to light mode');
+                    toggleBtn.setAttribute('aria-label', 'Switch to light mode');
+                }
+            } else {
+                if (toggleIcon) toggleIcon.textContent = '🌙';
+                if (toggleLabel) toggleLabel.textContent = 'Dark';
+                if (toggleBtn) {
+                    toggleBtn.setAttribute('title', 'Switch to dark mode');
+                    toggleBtn.setAttribute('aria-label', 'Switch to dark mode');
+                }
+            }
+        }
+
+        var currentTheme = document.documentElement.getAttribute('data-theme') || 'light';
+        updateToggleUI(currentTheme);
+
+        if (toggleBtn) {
+            toggleBtn.addEventListener('click', function() {
+                var current = document.documentElement.getAttribute('data-theme') || 'light';
+                var next = current === 'dark' ? 'light' : 'dark';
+                document.documentElement.setAttribute('data-theme', next);
+                try {
+                    localStorage.setItem('theme', next);
+                } catch (e) {}
+                updateToggleUI(next);
+            });
+        }
+    })();
+</script>
+
+</body>
+</html>
