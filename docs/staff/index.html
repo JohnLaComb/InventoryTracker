@@ -1,0 +1,1724 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <script>window.STATIC_DEMO = {"roles": {"administrator": "../index.html", "staff": "index.html", "viewer": "../viewer/index.html"}, "datasets": {"general_business": "general-business/index.html", "grocery_store": "grocery-store/index.html", "it_equipment": "it-equipment/index.html", "office_supplies": "office-supplies/index.html", "empty": "empty/index.html"}, "tutorial": {"is_demo": true, "role": "staff", "status": "not_started", "current_step": 1, "total_steps": 18, "steps": [{"step": 1, "title": "Welcome to Inventory Tracker", "badge": "Overview", "highlight": ".site-header", "description": "Welcome to the inventory tracking system. As a Viewer, you have full visibility to inspect stock levels, search items, view locations, and review transaction history across the organization without modifying records.", "tip": "You can revisit this walkthrough at any time by selecting 'Help & Tutorial' in your account menu.", "total_steps": 18}, {"step": 2, "title": "Operations Dashboard", "badge": "Dashboard", "highlight": ".dashboard-cards", "description": "The dashboard provides an instant summary of overall inventory health. Monitor total items tracked, items requiring replenishment, central storage levels, and active audit progress banners.", "tip": "Click on the 'Low Stock Alerts' card on the dashboard to immediately filter items below their minimum threshold.", "total_steps": 18}, {"step": 3, "title": "Browsing Inventory", "badge": "Catalog", "highlight": "[aria-controls=\"nav-sub-inventory\"]", "description": "Navigate to Inventory > All Items to browse the full product catalog. The table displays current quantities across facilities, measurement units, and low-stock indicators.", "tip": "Use the column headers to sort by item name, category, or available quantity.", "total_steps": 18}, {"step": 4, "title": "Search & Category Filters", "badge": "Navigation", "highlight": ".filters", "description": "Quickly locate specific items using the search bar or filter by category and location. You can isolate active low-stock deficits with a single click.", "tip": "Combine category filters with the 'Low stock only' checkbox to focus on replenishment priorities.", "total_steps": 18}, {"step": 5, "title": "Item Details & Locations", "badge": "Details", "highlight": ".page-container", "description": "Click any item name to view its detailed specifications, unit of measure, low-stock threshold, and exact breakdown of quantities stored at each facility location.", "tip": "The item detail page also lists the recent transaction history specifically for that product.", "total_steps": 18}, {"step": 6, "title": "Facility Locations", "badge": "Locations", "highlight": "[aria-controls=\"nav-sub-inventory\"]", "description": "Under Inventory > Locations, review all active warehouse facilities, storage closets, retail counters, and department rooms. Click any location to see its complete stock list.", "tip": "Central stockrooms are highlighted with a dedicated badge indicating primary distribution hubs.", "total_steps": 18}, {"step": 7, "title": "Equipment Registry", "badge": "Equipment", "highlight": "[aria-controls=\"nav-sub-equipment\"]", "description": "Under the Equipment menu, inspect individually tracked physical assets (such as barcode scanners, receipt printers, and monitors). Review asset tags, serial numbers, conditions, and current assignments.", "tip": "Equipment assets are tracked individually with sequential tags (e.g., EQ-00001) separate from bulk stock.", "total_steps": 18}, {"step": 8, "title": "Transaction History & Audit Trails", "badge": "Audit Log", "highlight": "[aria-controls=\"nav-sub-operations\"]", "description": "Review the permanent audit trail under Operations > Transaction History. Every incoming receipt, issue, transfer, return, and count adjustment is recorded with user identity, timestamp, and reason.", "tip": "Transaction history is immutable and provides complete transparency for financial and inventory auditing.", "total_steps": 18}, {"step": 9, "title": "Receiving Inbound Stock", "badge": "Stock Operations", "highlight": "[aria-controls=\"nav-sub-operations\"]", "description": "When vendor shipments or purchase orders arrive, use Operations > Receive Stock. Select the destination location, enter the verified quantity, and provide a clear operational reason.", "tip": "Always verify packing slip quantities before submitting an inbound receiving transaction.", "total_steps": 18}, {"step": 10, "title": "Issuing Stock for Operations", "badge": "Stock Operations", "highlight": "[aria-controls=\"nav-sub-operations\"]", "description": "When supplies or consumables leave storage for daily operations, customer use, or department work, record an Issue Stock movement to decrement the location's stock level.", "tip": "Stock cannot be issued below zero; the system will prevent negative inventory.", "total_steps": 18}, {"step": 11, "title": "Transferring Between Locations", "badge": "Stock Operations", "highlight": "[aria-controls=\"nav-sub-operations\"]", "description": "Use Transfer Stock when relocating inventory from central warehouse storage to a retail counter, kitchen, or branch closet. Both source and destination quantities update atomically.", "tip": "Transfers create a linked audit pair ensuring no stock is lost in transit.", "total_steps": 18}, {"step": 12, "title": "Processing Stock Returns", "badge": "Stock Operations", "highlight": "[aria-controls=\"nav-sub-operations\"]", "description": "If previously issued supplies or unused materials are returned to storage, use Return Stock to return the units into inventory and maintain accurate usage tracking.", "tip": "Always record the department or reason for the return in the required explanation field.", "total_steps": 18}, {"step": 13, "title": "Authorized Stock Corrections", "badge": "Stock Operations", "highlight": "[aria-controls=\"nav-sub-operations\"]", "description": "Stock Corrections should only be used to correct a verified discrepancy (such as damaged goods or broken items). It is an audit adjustment, never a substitute for normal receipts or issues.", "tip": "Corrections require specifying direction ('IN' for surplus, 'OUT' for shrinkage) and a detailed audit reason.", "total_steps": 18}, {"step": 14, "title": "Physical Inventory Counts", "badge": "Audits", "highlight": "[aria-controls=\"nav-sub-operations\"]", "description": "Under Operations > Physical Counts, initiate a count session for a location. Staff record physically counted quantities. The system compares counts against snapshot levels and flags discrepancies for review.", "tip": "If live stock moves while a count is pending, the system provides a live movement warning to administrators.", "total_steps": 18}, {"step": 15, "title": "Deploying & Assigning Equipment", "badge": "Equipment", "highlight": "[aria-controls=\"nav-sub-equipment\"]", "description": "Under Equipment, staff can deploy available devices by assigning them to specific workstations, retail counters, or custodians. The asset status transitions from Available to Assigned.", "tip": "Always verify the device's physical asset tag before assigning it to a new location.", "total_steps": 18}, {"step": 16, "title": "Equipment Transfers & Returns", "badge": "Equipment", "highlight": "[aria-controls=\"nav-sub-equipment\"]", "description": "When equipment needs to be moved between stations or returned to IT storage, use the Transfer Equipment or Return to Storage actions on the asset detail page.", "tip": "Returning an asset to storage automatically sets its status back to Available.", "total_steps": 18}, {"step": 17, "title": "Maintenance, Damage & Swaps", "badge": "Equipment", "highlight": "[aria-controls=\"nav-sub-equipment\"]", "description": "If a device malfunctions, staff can Report Fault / Damage, transitioning it to In Maintenance. Staff can also record operational notes or swap damaged equipment with an available replacement.", "tip": "When swapping equipment, the damaged unit moves to maintenance while the replacement is assigned atomically.", "total_steps": 18}, {"step": 18, "total_steps": 18, "title": "Staff Onboarding Complete!", "badge": "Finished", "highlight": ".site-header", "description": "You are trained on all inventory operations, stock transfers, physical counting, and equipment assignments. Have a great shift!", "tip": "Remember to provide clear operational reasons for every stock receipt, issue, or transfer."}]}};</script>
+    <script src="../assets/static-demo.js"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <script src="../assets/f2cfac55bb33.js"></script>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>&#128230;</text></svg>">
+    <title>Dashboard | Inventory Tracker</title>
+
+    <link rel="stylesheet" href="../assets/0583010f60fd.css">
+</head>
+
+<body>
+
+
+<div class="demo-mode-banner" role="banner" aria-label="Demonstration Mode Banner">
+    <div class="demo-banner-inner">
+        <div class="demo-banner-badge-group">
+            <span class="demo-badge-pulse" aria-hidden="true"></span>
+            <span class="demo-banner-title">DEMONSTRATION MODE</span>
+            <span class="demo-banner-sub">Isolated Sandbox &bull; Sample Data</span>
+        </div>
+        
+        <div class="demo-banner-controls">
+            <form method="POST" action="#" class="demo-role-form" style="display: inline-flex; align-items: center; margin: 0; gap: 6px;">
+                
+                <input type="hidden" name="next" value="/demo/">
+                <span class="demo-role-label">Active Role:</span>
+                <div class="demo-role-buttons" role="radiogroup" aria-label="Simulated Demonstration Role">
+                    <button type="submit" name="role" value="viewer" class="demo-role-btn " title="Switch to Viewer (Read-only)">
+                        Viewer
+                    </button>
+                    <button type="submit" name="role" value="staff" class="demo-role-btn is-active" title="Switch to Staff (Operations & stock movements)">
+                        Staff
+                    </button>
+                    <button type="submit" name="role" value="administrator" class="demo-role-btn " title="Switch to Administrator (Full access & settings)">
+                        Admin
+                    </button>
+                </div>
+            </form>
+
+            <div class="demo-banner-actions" style="display: inline-flex; align-items: center; gap: 8px;">
+                <a href="../index.html" class="demo-btn-reset" title="Restore sample data to original demonstration baseline">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+                    Reset Demo
+                </a>
+                <a href="#" data-preview class="demo-btn-exit" title="Exit demonstration mode and return to business sign-in">
+                    Exit Demo
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<header class="site-header">
+    <div class="header-inner">
+        <a href="index.html" class="brand-group">
+            <span class="brand-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>
+            </span>
+            <span class="brand-title">Inventory Tracker</span>
+            <span class="brand-tag">Ops</span>
+        </a>
+
+        
+            <div class="header-right">
+                <!-- User identity: shown on desktop, hidden on mobile <= 768px -->
+                <div class="user-identity header-user-identity">
+                    <span class="user-avatar" title="demo_staff">D</span>
+                    <span class="user-identity-text">Signed in as <strong>demo_staff</strong></span>
+                    
+                        <span class="role-badge role-staff">Staff</span>
+                    
+                </div>
+
+                <!-- Header Actions: theme toggle, desktop account links, and mobile hamburger button -->
+                <div class="header-actions">
+                    <button id="theme-toggle" class="theme-toggle-btn" type="button" aria-label="Toggle color theme" title="Switch between dark and light appearance">
+                        <span id="theme-toggle-icon">🌙</span>
+                        <span id="theme-toggle-label">Dark</span>
+                    </button>
+
+                    <div class="desktop-account-links">
+                        <button type="button" class="user-link btn-replay-tutorial" style="background: none; border: none; cursor: pointer; padding: 0; font-family: inherit; font-size: inherit; color: inherit;" title="Open interactive onboarding walkthrough">Help &amp; Tutorial</button>
+                        
+                        <form method="post" action="#" class="logout-form" style="display: inline; margin: 0;">
+                            
+                            <button type="submit" class="btn-logout">Log out</button>
+                        </form>
+                    </div>
+
+                    <button id="mobile-menu-btn" class="mobile-nav-toggle" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="site-nav">
+                        <span class="hamburger-box" aria-hidden="true">
+                            <span class="hamburger-line"></span>
+                            <span class="hamburger-line"></span>
+                            <span class="hamburger-line"></span>
+                        </span>
+                    </button>
+                </div>
+            </div>
+        
+    </div>
+</header>
+
+
+<nav id="site-nav" class="main-navigation" aria-label="Main Navigation">
+    <div class="navigation-inner">
+        <!-- Mobile User Account Card (visible only on mobile <= 768px) -->
+        <div class="mobile-user-card">
+            <div class="mobile-user-identity">
+                <span class="user-avatar" title="demo_staff">D</span>
+                <div class="mobile-user-info">
+                    <span class="mobile-user-name">demo_staff</span>
+                    
+                        <span class="role-badge role-staff">Staff</span>
+                    
+                </div>
+            </div>
+            <div class="mobile-user-actions">
+                <button type="button" class="btn-mobile-account btn-replay-tutorial" style="cursor: pointer;">Help &amp; Tutorial</button>
+                
+                <form method="post" action="#" class="logout-form" style="display: inline; margin: 0; flex: 1 1 auto;">
+                    
+                    <button type="submit" class="btn-mobile-account btn-mobile-logout">Log out</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Navigation Menu Container -->
+        <div class="nav-menu" role="menubar">
+            <!-- 1. Dashboard -->
+            <div class="nav-item">
+                <a href="index.html"
+                   class="nav-link active"
+                   role="menuitem">
+                    <span class="nav-item-content">
+                        <span class="nav-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="14" width="7" height="7" rx="1"></rect><rect x="3" y="14" width="7" height="7" rx="1"></rect></svg>
+                        </span>
+                        <span class="nav-label">Dashboard</span>
+                    </span>
+                </a>
+            </div>
+
+            <!-- 2. Inventory (Expandable) -->
+            <div class="nav-item nav-dropdown ">
+                <button type="button"
+                        class="nav-dropdown-toggle "
+                        aria-expanded="false"
+                        aria-haspopup="true"
+                        aria-controls="nav-sub-inventory">
+                    <span class="nav-item-content">
+                        <span class="nav-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><path d="M3.27 6.96L12 12.01l8.73-5.05"></path><path d="M12 22.08V12"></path></svg>
+                        </span>
+                        <span class="nav-label">Inventory</span>
+                    </span>
+                    <span class="nav-arrow" aria-hidden="true">
+                        <svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                    </span>
+                </button>
+                <div id="nav-sub-inventory" class="nav-dropdown-menu" role="menu">
+                    <a href="inventory/index.html"
+                       class="nav-sub-link "
+                       role="menuitem">
+                        All Inventory Items
+                    </a>
+                    
+                        <a href="categories/index.html"
+                           class="nav-sub-link "
+                           role="menuitem">
+                            Categories
+                        </a>
+                    
+                    
+                        <a href="locations/index.html"
+                           class="nav-sub-link "
+                           role="menuitem">
+                            Locations
+                        </a>
+                    
+                </div>
+            </div>
+
+            <!-- 3. Equipment (Expandable) -->
+            
+            <div class="nav-item nav-dropdown ">
+                <button type="button"
+                        class="nav-dropdown-toggle "
+                        aria-expanded="false"
+                        aria-haspopup="true"
+                        aria-controls="nav-sub-equipment">
+                    <span class="nav-item-content">
+                        <span class="nav-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect><line x1="8" y1="21" x2="16" y2="21"></line><line x1="12" y1="17" x2="12" y2="21"></line></svg>
+                        </span>
+                        <span class="nav-label">Equipment</span>
+                    </span>
+                    <span class="nav-arrow" aria-hidden="true">
+                        <svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                    </span>
+                </button>
+                <div id="nav-sub-equipment" class="nav-dropdown-menu" role="menu">
+                    <a href="equipment/index.html"
+                       class="nav-sub-link "
+                       role="menuitem">
+                        All Equipment
+                    </a>
+                    <a href="equipment/dashboard/index.html"
+                       class="nav-sub-link "
+                       role="menuitem">
+                        Equipment Analytics
+                    </a>
+                </div>
+            </div>
+            
+
+            <!-- 4. Operations (Expandable) -->
+            
+            <div class="nav-item nav-dropdown ">
+                <button type="button"
+                        class="nav-dropdown-toggle "
+                        aria-expanded="false"
+                        aria-haspopup="true"
+                        aria-controls="nav-sub-operations">
+                    <span class="nav-item-content">
+                        <span class="nav-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24"><polyline points="17 1 21 5 17 9"></polyline><path d="M3 11V9a4 4 0 0 1 4-4h14"></path><polyline points="7 23 3 19 7 15"></polyline><path d="M21 13v2a4 4 0 0 1-4 4H3"></path></svg>
+                        </span>
+                        <span class="nav-label">Operations</span>
+                    </span>
+                    <span class="nav-arrow" aria-hidden="true">
+                        <svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                    </span>
+                </button>
+                <div id="nav-sub-operations" class="nav-dropdown-menu" role="menu">
+                    
+                        <div class="nav-menu-header">Stock Operations</div>
+                        
+                            <a href="receive/index.html"
+                               class="nav-sub-link "
+                               role="menuitem">
+                                Receive Stock
+                            </a>
+                        
+                        
+                            <a href="issue/index.html"
+                               class="nav-sub-link "
+                               role="menuitem">
+                                Issue Stock
+                            </a>
+                        
+                        
+                            <a href="transfer/index.html"
+                               class="nav-sub-link "
+                               role="menuitem">
+                                Transfer Stock
+                            </a>
+                        
+                        
+                            <a href="return/index.html"
+                               class="nav-sub-link "
+                               role="menuitem">
+                                Return Stock
+                            </a>
+                        
+                        
+                            <a href="correct/index.html"
+                               class="nav-sub-link "
+                               role="menuitem">
+                                Correct Stock
+                            </a>
+                        
+                    
+
+                    
+                        <div class="nav-menu-header nav-menu-divider">
+                            Records &amp; Audits
+                        </div>
+                        
+                            <a href="history/index.html"
+                               class="nav-sub-link "
+                               role="menuitem">
+                                Transaction History
+                            </a>
+                        
+                        
+                            <a href="counts/index.html"
+                               class="nav-sub-link "
+                               role="menuitem">
+                                Physical Counts
+                            </a>
+                        
+                    
+                </div>
+            </div>
+            
+
+            <!-- 5. Administration (Expandable) -->
+            
+        </div>
+    </div>
+</nav>
+
+
+<main class="page-container">
+
+    
+
+    
+
+<div class="page-header">
+    <div class="page-header-text">
+        <h1>Inventory Dashboard</h1>
+        <p class="subtitle">
+            Real-time status overview of catalog inventory, location stock balances, and recent movements.
+        </p>
+    </div>
+    <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+        
+            <a href="receive/index.html" class="btn" style="display: inline-flex; align-items: center; gap: 6px;">
+                <svg viewBox="0 0 24 24" width="15" height="15" stroke="currentColor" stroke-width="2.5" fill="none"><path d="M12 5v14M5 12h14"></path></svg>
+                Receive Stock
+            </a>
+        
+        
+            <a href="issue/index.html" class="btn-outline" style="display: inline-flex; align-items: center; gap: 6px;">
+                <svg viewBox="0 0 24 24" width="15" height="15" stroke="currentColor" stroke-width="2.5" fill="none"><path d="M5 12h14"></path></svg>
+                Issue Stock
+            </a>
+        
+        
+            <a href="transfer/index.html" class="btn-secondary" style="display: inline-flex; align-items: center; gap: 6px;">
+                Transfer Stock
+            </a>
+        
+    </div>
+</div>
+
+
+
+
+    <div class="alert-banner">
+        <div class="alert-banner-text">
+            <strong>⚠️ Low Stock Alert:</strong>
+            There are 16 items at or below configured low-stock thresholds.
+        </div>
+        <div>
+            <a href="inventory/index.html?low_stock=1">
+                View Low-Stock Items →
+            </a>
+        </div>
+    </div>
+
+
+<div class="dashboard-cards">
+
+    <div class="card card-accent-blue">
+        <p>Active Inventory Items</p>
+        <h2>31</h2>
+    </div>
+
+    <div class="card card-accent-blue">
+        <p>Total Units in Stock</p>
+        <h2>1452</h2>
+    </div>
+
+    <div class="card card-accent-success">
+        <p>Active Locations</p>
+        <h2>8</h2>
+    </div>
+
+    <div class="card card-accent-warning">
+        <p>Low-Stock Records</p>
+        <h2>16</h2>
+    </div>
+
+</div>
+
+<!-- Low Stock Items Panel -->
+<div class="panel">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; flex-wrap: wrap; gap: 8px;">
+        <div>
+            <h2 style="margin: 0;">Low-Stock Items</h2>
+            <div style="font-size: 12.5px; color: var(--text-muted); margin-top: 2px;">Items requiring replenishment based on location thresholds.</div>
+        </div>
+        
+            <a href="inventory/index.html?low_stock=1" class="action-link" style="font-size: 13px;">
+                View All Low Stock →
+            </a>
+        
+    </div>
+
+    
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Item</th>
+                        <th>Category</th>
+                        <th>Location</th>
+                        <th style="text-align: right;">Current Stock</th>
+                        <th style="text-align: right;">Threshold</th>
+                        <th style="text-align: right;">Replenish Deficit</th>
+                        <th style="text-align: right;">Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    
+                        <tr>
+                            <td>
+                                <a href="inventory/25/index.html" class="action-link" style="font-weight: 600;">
+                                    AA Alkaline Batteries (24-Pack)
+                                </a>
+                            </td>
+                            <td>Maintenance &amp; Facilities</td>
+                            <td>
+                                
+                                    <a href="locations/4/index.html" class="action-link">
+                                        POS Station 01
+                                    </a>
+                                
+                                
+                            </td>
+                            <td style="text-align: right;">
+                                <span class="low-stock">
+                                    2 pack
+                                </span>
+                            </td>
+                            <td style="text-align: right; color: var(--text-secondary);">
+                                6 pack
+                            </td>
+                            <td style="text-align: right;">
+                                <span class="badge badge-deficit" style="font-size: 12px;">
+                                    -4 pack
+                                </span>
+                            </td>
+                            <td style="text-align: right; white-space: nowrap;">
+                                <div style="display: inline-flex; gap: 6px;">
+                                    
+                                        <a href="receive/index.html?item=25&amp;location=4"
+                                           class="btn-receive-action"
+                                           title="Receive incoming stock for AA Alkaline Batteries (24-Pack)">
+                                            + Receive
+                                        </a>
+                                    
+                                    
+                                        <a href="transfer/index.html?item=25&amp;source=4"
+                                           class="inline-action-btn action-btn-transfer"
+                                           title="Transfer AA Alkaline Batteries (24-Pack) to another location">
+                                            Transfer
+                                        </a>
+                                    
+                                </div>
+                            </td>
+                        </tr>
+                    
+                        <tr>
+                            <td>
+                                <a href="inventory/19/index.html" class="action-link" style="font-weight: 600;">
+                                    Biodegradable Grocery T-Shirt Bags
+                                </a>
+                            </td>
+                            <td>Store &amp; Packaging Supplies</td>
+                            <td>
+                                
+                                    <a href="locations/4/index.html" class="action-link">
+                                        POS Station 01
+                                    </a>
+                                
+                                
+                            </td>
+                            <td style="text-align: right;">
+                                <span class="low-stock">
+                                    2 box
+                                </span>
+                            </td>
+                            <td style="text-align: right; color: var(--text-secondary);">
+                                10 box
+                            </td>
+                            <td style="text-align: right;">
+                                <span class="badge badge-deficit" style="font-size: 12px;">
+                                    -8 box
+                                </span>
+                            </td>
+                            <td style="text-align: right; white-space: nowrap;">
+                                <div style="display: inline-flex; gap: 6px;">
+                                    
+                                        <a href="receive/index.html?item=19&amp;location=4"
+                                           class="btn-receive-action"
+                                           title="Receive incoming stock for Biodegradable Grocery T-Shirt Bags">
+                                            + Receive
+                                        </a>
+                                    
+                                    
+                                        <a href="transfer/index.html?item=19&amp;source=4"
+                                           class="inline-action-btn action-btn-transfer"
+                                           title="Transfer Biodegradable Grocery T-Shirt Bags to another location">
+                                            Transfer
+                                        </a>
+                                    
+                                </div>
+                            </td>
+                        </tr>
+                    
+                        <tr>
+                            <td>
+                                <a href="inventory/19/index.html" class="action-link" style="font-weight: 600;">
+                                    Biodegradable Grocery T-Shirt Bags
+                                </a>
+                            </td>
+                            <td>Store &amp; Packaging Supplies</td>
+                            <td>
+                                
+                                    <a href="locations/5/index.html" class="action-link">
+                                        POS Station 02
+                                    </a>
+                                
+                                
+                            </td>
+                            <td style="text-align: right;">
+                                <span class="low-stock">
+                                    2 box
+                                </span>
+                            </td>
+                            <td style="text-align: right; color: var(--text-secondary);">
+                                10 box
+                            </td>
+                            <td style="text-align: right;">
+                                <span class="badge badge-deficit" style="font-size: 12px;">
+                                    -8 box
+                                </span>
+                            </td>
+                            <td style="text-align: right; white-space: nowrap;">
+                                <div style="display: inline-flex; gap: 6px;">
+                                    
+                                        <a href="receive/index.html?item=19&amp;location=5"
+                                           class="btn-receive-action"
+                                           title="Receive incoming stock for Biodegradable Grocery T-Shirt Bags">
+                                            + Receive
+                                        </a>
+                                    
+                                    
+                                        <a href="transfer/index.html?item=19&amp;source=5"
+                                           class="inline-action-btn action-btn-transfer"
+                                           title="Transfer Biodegradable Grocery T-Shirt Bags to another location">
+                                            Transfer
+                                        </a>
+                                    
+                                </div>
+                            </td>
+                        </tr>
+                    
+                        <tr>
+                            <td>
+                                <a href="inventory/22/index.html" class="action-link" style="font-weight: 600;">
+                                    Black Toner Cartridge (High Yield)
+                                </a>
+                            </td>
+                            <td>Office Supplies</td>
+                            <td>
+                                
+                                    <a href="locations/1/index.html" class="action-link">
+                                        Main Storage Hub
+                                    </a>
+                                
+                                
+                                    <span class="badge-central" style="margin-left: 4px; font-size: 10.5px;">Central</span>
+                                
+                            </td>
+                            <td style="text-align: right;">
+                                <span class="low-stock">
+                                    2 each
+                                </span>
+                            </td>
+                            <td style="text-align: right; color: var(--text-secondary);">
+                                5 each
+                            </td>
+                            <td style="text-align: right;">
+                                <span class="badge badge-deficit" style="font-size: 12px;">
+                                    -3 each
+                                </span>
+                            </td>
+                            <td style="text-align: right; white-space: nowrap;">
+                                <div style="display: inline-flex; gap: 6px;">
+                                    
+                                        <a href="receive/index.html?item=22&amp;location=1"
+                                           class="btn-receive-action"
+                                           title="Receive incoming stock for Black Toner Cartridge (High Yield)">
+                                            + Receive
+                                        </a>
+                                    
+                                    
+                                        <a href="transfer/index.html?item=22&amp;source=1"
+                                           class="inline-action-btn action-btn-transfer"
+                                           title="Transfer Black Toner Cartridge (High Yield) to another location">
+                                            Transfer
+                                        </a>
+                                    
+                                </div>
+                            </td>
+                        </tr>
+                    
+                        <tr>
+                            <td>
+                                <a href="inventory/20/index.html" class="action-link" style="font-weight: 600;">
+                                    Multi-Purpose Copy Paper 20 lb
+                                </a>
+                            </td>
+                            <td>Office Supplies</td>
+                            <td>
+                                
+                                    <a href="locations/6/index.html" class="action-link">
+                                        Guest Services Desk
+                                    </a>
+                                
+                                
+                            </td>
+                            <td style="text-align: right;">
+                                <span class="low-stock">
+                                    2 case
+                                </span>
+                            </td>
+                            <td style="text-align: right; color: var(--text-secondary);">
+                                10 case
+                            </td>
+                            <td style="text-align: right;">
+                                <span class="badge badge-deficit" style="font-size: 12px;">
+                                    -8 case
+                                </span>
+                            </td>
+                            <td style="text-align: right; white-space: nowrap;">
+                                <div style="display: inline-flex; gap: 6px;">
+                                    
+                                        <a href="receive/index.html?item=20&amp;location=6"
+                                           class="btn-receive-action"
+                                           title="Receive incoming stock for Multi-Purpose Copy Paper 20 lb">
+                                            + Receive
+                                        </a>
+                                    
+                                    
+                                        <a href="transfer/index.html?item=20&amp;source=6"
+                                           class="inline-action-btn action-btn-transfer"
+                                           title="Transfer Multi-Purpose Copy Paper 20 lb to another location">
+                                            Transfer
+                                        </a>
+                                    
+                                </div>
+                            </td>
+                        </tr>
+                    
+                        <tr>
+                            <td>
+                                <a href="inventory/4/index.html" class="action-link" style="font-weight: 600;">
+                                    Universal 12V Power Adapter
+                                </a>
+                            </td>
+                            <td>Point of Sale &amp; IT</td>
+                            <td>
+                                
+                                    <a href="locations/2/index.html" class="action-link">
+                                        IT Office &amp; Lab
+                                    </a>
+                                
+                                
+                            </td>
+                            <td style="text-align: right;">
+                                <span class="low-stock">
+                                    3 each
+                                </span>
+                            </td>
+                            <td style="text-align: right; color: var(--text-secondary);">
+                                5 each
+                            </td>
+                            <td style="text-align: right;">
+                                <span class="badge badge-deficit" style="font-size: 12px;">
+                                    -2 each
+                                </span>
+                            </td>
+                            <td style="text-align: right; white-space: nowrap;">
+                                <div style="display: inline-flex; gap: 6px;">
+                                    
+                                        <a href="receive/index.html?item=4&amp;location=2"
+                                           class="btn-receive-action"
+                                           title="Receive incoming stock for Universal 12V Power Adapter">
+                                            + Receive
+                                        </a>
+                                    
+                                    
+                                        <a href="transfer/index.html?item=4&amp;source=2"
+                                           class="inline-action-btn action-btn-transfer"
+                                           title="Transfer Universal 12V Power Adapter to another location">
+                                            Transfer
+                                        </a>
+                                    
+                                </div>
+                            </td>
+                        </tr>
+                    
+                        <tr>
+                            <td>
+                                <a href="inventory/23/index.html" class="action-link" style="font-weight: 600;">
+                                    Heavy Duty Trash Liners 55 Gallon
+                                </a>
+                            </td>
+                            <td>Cleaning &amp; Sanitation</td>
+                            <td>
+                                
+                                    <a href="locations/3/index.html" class="action-link">
+                                        Maintenance Room
+                                    </a>
+                                
+                                
+                            </td>
+                            <td style="text-align: right;">
+                                <span class="low-stock">
+                                    4 box
+                                </span>
+                            </td>
+                            <td style="text-align: right; color: var(--text-secondary);">
+                                8 box
+                            </td>
+                            <td style="text-align: right;">
+                                <span class="badge badge-deficit" style="font-size: 12px;">
+                                    -4 box
+                                </span>
+                            </td>
+                            <td style="text-align: right; white-space: nowrap;">
+                                <div style="display: inline-flex; gap: 6px;">
+                                    
+                                        <a href="receive/index.html?item=23&amp;location=3"
+                                           class="btn-receive-action"
+                                           title="Receive incoming stock for Heavy Duty Trash Liners 55 Gallon">
+                                            + Receive
+                                        </a>
+                                    
+                                    
+                                        <a href="transfer/index.html?item=23&amp;source=3"
+                                           class="inline-action-btn action-btn-transfer"
+                                           title="Transfer Heavy Duty Trash Liners 55 Gallon to another location">
+                                            Transfer
+                                        </a>
+                                    
+                                </div>
+                            </td>
+                        </tr>
+                    
+                        <tr>
+                            <td>
+                                <a href="inventory/20/index.html" class="action-link" style="font-weight: 600;">
+                                    Multi-Purpose Copy Paper 20 lb
+                                </a>
+                            </td>
+                            <td>Office Supplies</td>
+                            <td>
+                                
+                                    <a href="locations/2/index.html" class="action-link">
+                                        IT Office &amp; Lab
+                                    </a>
+                                
+                                
+                            </td>
+                            <td style="text-align: right;">
+                                <span class="low-stock">
+                                    4 case
+                                </span>
+                            </td>
+                            <td style="text-align: right; color: var(--text-secondary);">
+                                10 case
+                            </td>
+                            <td style="text-align: right;">
+                                <span class="badge badge-deficit" style="font-size: 12px;">
+                                    -6 case
+                                </span>
+                            </td>
+                            <td style="text-align: right; white-space: nowrap;">
+                                <div style="display: inline-flex; gap: 6px;">
+                                    
+                                        <a href="receive/index.html?item=20&amp;location=2"
+                                           class="btn-receive-action"
+                                           title="Receive incoming stock for Multi-Purpose Copy Paper 20 lb">
+                                            + Receive
+                                        </a>
+                                    
+                                    
+                                        <a href="transfer/index.html?item=20&amp;source=2"
+                                           class="inline-action-btn action-btn-transfer"
+                                           title="Transfer Multi-Purpose Copy Paper 20 lb to another location">
+                                            Transfer
+                                        </a>
+                                    
+                                </div>
+                            </td>
+                        </tr>
+                    
+                        <tr>
+                            <td>
+                                <a href="inventory/21/index.html" class="action-link" style="font-weight: 600;">
+                                    Ballpoint Pens Black (12-Pack)
+                                </a>
+                            </td>
+                            <td>Office Supplies</td>
+                            <td>
+                                
+                                    <a href="locations/6/index.html" class="action-link">
+                                        Guest Services Desk
+                                    </a>
+                                
+                                
+                            </td>
+                            <td style="text-align: right;">
+                                <span class="low-stock">
+                                    5 pack
+                                </span>
+                            </td>
+                            <td style="text-align: right; color: var(--text-secondary);">
+                                8 pack
+                            </td>
+                            <td style="text-align: right;">
+                                <span class="badge badge-deficit" style="font-size: 12px;">
+                                    -3 pack
+                                </span>
+                            </td>
+                            <td style="text-align: right; white-space: nowrap;">
+                                <div style="display: inline-flex; gap: 6px;">
+                                    
+                                        <a href="receive/index.html?item=21&amp;location=6"
+                                           class="btn-receive-action"
+                                           title="Receive incoming stock for Ballpoint Pens Black (12-Pack)">
+                                            + Receive
+                                        </a>
+                                    
+                                    
+                                        <a href="transfer/index.html?item=21&amp;source=6"
+                                           class="inline-action-btn action-btn-transfer"
+                                           title="Transfer Ballpoint Pens Black (12-Pack) to another location">
+                                            Transfer
+                                        </a>
+                                    
+                                </div>
+                            </td>
+                        </tr>
+                    
+                        <tr>
+                            <td>
+                                <a href="inventory/18/index.html" class="action-link" style="font-weight: 600;">
+                                    100% Orange Juice 64 oz
+                                </a>
+                            </td>
+                            <td>Grocery - Beverages</td>
+                            <td>
+                                
+                                    <a href="locations/8/index.html" class="action-link">
+                                        Grocery Sales Floor
+                                    </a>
+                                
+                                
+                            </td>
+                            <td style="text-align: right;">
+                                <span class="low-stock">
+                                    8 bottle
+                                </span>
+                            </td>
+                            <td style="text-align: right; color: var(--text-secondary);">
+                                10 bottle
+                            </td>
+                            <td style="text-align: right;">
+                                <span class="badge badge-deficit" style="font-size: 12px;">
+                                    -2 bottle
+                                </span>
+                            </td>
+                            <td style="text-align: right; white-space: nowrap;">
+                                <div style="display: inline-flex; gap: 6px;">
+                                    
+                                        <a href="receive/index.html?item=18&amp;location=8"
+                                           class="btn-receive-action"
+                                           title="Receive incoming stock for 100% Orange Juice 64 oz">
+                                            + Receive
+                                        </a>
+                                    
+                                    
+                                        <a href="transfer/index.html?item=18&amp;source=8"
+                                           class="inline-action-btn action-btn-transfer"
+                                           title="Transfer 100% Orange Juice 64 oz to another location">
+                                            Transfer
+                                        </a>
+                                    
+                                </div>
+                            </td>
+                        </tr>
+                    
+                </tbody>
+            </table>
+        </div>
+    
+</div>
+
+<!-- Stock by Location Breakdown Cards & Table -->
+<div class="panel">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; flex-wrap: wrap; gap: 8px;">
+        <div>
+            <h2 style="margin: 0;">Facility &amp; Location Overview</h2>
+            <div style="font-size: 12.5px; color: var(--text-muted); margin-top: 2px;">Active inventory distribution and low stock alerts across facilities.</div>
+        </div>
+        
+            <a href="locations/index.html" class="action-link" style="font-size: 13px;">
+                Manage Locations →
+            </a>
+        
+    </div>
+
+    <!-- Location Cards Grid -->
+    <div class="responsive-card-grid">
+        
+            <div style="background: var(--bg-surface-subtle); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 16px; display: flex; flex-direction: column; justify-content: space-between;">
+                <div>
+                    <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px;">
+                        
+                            <a href="locations/8/index.html" class="action-link" style="font-size: 15px; font-weight: 700;">
+                                Grocery Sales Floor
+                            </a>
+                        
+                        
+                    </div>
+                    
+                        <p style="font-size: 12.5px; color: var(--text-secondary); margin: 0 0 12px 0;">Customer-facing supermarket retail shelves</p>
+                    
+                </div>
+
+                <div>
+                    <div style="display: flex; justify-content: space-between; border-top: 1px solid var(--border-subtle); padding-top: 10px; font-size: 12.5px;">
+                        <span>Items: <strong>14</strong></span>
+                        <span>Total Units: <strong>308</strong></span>
+                    </div>
+                    <div style="margin-top: 8px; display: flex; justify-content: space-between; align-items: center;">
+                        
+                            <span style="color: var(--danger); font-size: 12px; font-weight: 700;">
+                                ⚠️ 3 Low Stock
+                            </span>
+                        
+                        
+                            <a href="locations/8/index.html" class="action-link" style="font-size: 12px;">
+                                View Overview &rarr;
+                            </a>
+                        
+                    </div>
+                </div>
+            </div>
+        
+            <div style="background: var(--bg-surface-subtle); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 16px; display: flex; flex-direction: column; justify-content: space-between;">
+                <div>
+                    <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px;">
+                        
+                            <a href="locations/7/index.html" class="action-link" style="font-size: 15px; font-weight: 700;">
+                                Grocery Stockroom
+                            </a>
+                        
+                        
+                    </div>
+                    
+                        <p style="font-size: 12.5px; color: var(--text-secondary); margin: 0 0 12px 0;">Backroom dry and cold pallet inventory storage</p>
+                    
+                </div>
+
+                <div>
+                    <div style="display: flex; justify-content: space-between; border-top: 1px solid var(--border-subtle); padding-top: 10px; font-size: 12.5px;">
+                        <span>Items: <strong>11</strong></span>
+                        <span>Total Units: <strong>708</strong></span>
+                    </div>
+                    <div style="margin-top: 8px; display: flex; justify-content: space-between; align-items: center;">
+                        
+                            <span style="color: var(--success); font-size: 12px; font-weight: 600;">
+                                ✓ Stock Healthy
+                            </span>
+                        
+                        
+                            <a href="locations/7/index.html" class="action-link" style="font-size: 12px;">
+                                View Overview &rarr;
+                            </a>
+                        
+                    </div>
+                </div>
+            </div>
+        
+            <div style="background: var(--bg-surface-subtle); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 16px; display: flex; flex-direction: column; justify-content: space-between;">
+                <div>
+                    <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px;">
+                        
+                            <a href="locations/6/index.html" class="action-link" style="font-size: 15px; font-weight: 700;">
+                                Guest Services Desk
+                            </a>
+                        
+                        
+                    </div>
+                    
+                        <p style="font-size: 12.5px; color: var(--text-secondary); margin: 0 0 12px 0;">Visitor ticketing, assistance, and office supplies</p>
+                    
+                </div>
+
+                <div>
+                    <div style="display: flex; justify-content: space-between; border-top: 1px solid var(--border-subtle); padding-top: 10px; font-size: 12.5px;">
+                        <span>Items: <strong>2</strong></span>
+                        <span>Total Units: <strong>7</strong></span>
+                    </div>
+                    <div style="margin-top: 8px; display: flex; justify-content: space-between; align-items: center;">
+                        
+                            <span style="color: var(--danger); font-size: 12px; font-weight: 700;">
+                                ⚠️ 2 Low Stock
+                            </span>
+                        
+                        
+                            <a href="locations/6/index.html" class="action-link" style="font-size: 12px;">
+                                View Overview &rarr;
+                            </a>
+                        
+                    </div>
+                </div>
+            </div>
+        
+            <div style="background: var(--bg-surface-subtle); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 16px; display: flex; flex-direction: column; justify-content: space-between;">
+                <div>
+                    <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px;">
+                        
+                            <a href="locations/2/index.html" class="action-link" style="font-size: 15px; font-weight: 700;">
+                                IT Office &amp; Lab
+                            </a>
+                        
+                        
+                    </div>
+                    
+                        <p style="font-size: 12.5px; color: var(--text-secondary); margin: 0 0 12px 0;">Technology repair, staging, and hardware storage</p>
+                    
+                </div>
+
+                <div>
+                    <div style="display: flex; justify-content: space-between; border-top: 1px solid var(--border-subtle); padding-top: 10px; font-size: 12.5px;">
+                        <span>Items: <strong>4</strong></span>
+                        <span>Total Units: <strong>31</strong></span>
+                    </div>
+                    <div style="margin-top: 8px; display: flex; justify-content: space-between; align-items: center;">
+                        
+                            <span style="color: var(--danger); font-size: 12px; font-weight: 700;">
+                                ⚠️ 3 Low Stock
+                            </span>
+                        
+                        
+                            <a href="locations/2/index.html" class="action-link" style="font-size: 12px;">
+                                View Overview &rarr;
+                            </a>
+                        
+                    </div>
+                </div>
+            </div>
+        
+            <div style="background: var(--bg-surface-subtle); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 16px; display: flex; flex-direction: column; justify-content: space-between;">
+                <div>
+                    <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px;">
+                        
+                            <a href="locations/1/index.html" class="action-link" style="font-size: 15px; font-weight: 700;">
+                                Main Storage Hub
+                            </a>
+                        
+                        
+                            <span class="badge-central">Central</span>
+                        
+                    </div>
+                    
+                        <p style="font-size: 12.5px; color: var(--text-secondary); margin: 0 0 12px 0;">Central warehouse distribution storage</p>
+                    
+                </div>
+
+                <div>
+                    <div style="display: flex; justify-content: space-between; border-top: 1px solid var(--border-subtle); padding-top: 10px; font-size: 12.5px;">
+                        <span>Items: <strong>8</strong></span>
+                        <span>Total Units: <strong>335</strong></span>
+                    </div>
+                    <div style="margin-top: 8px; display: flex; justify-content: space-between; align-items: center;">
+                        
+                            <span style="color: var(--danger); font-size: 12px; font-weight: 700;">
+                                ⚠️ 1 Low Stock
+                            </span>
+                        
+                        
+                            <a href="locations/1/index.html" class="action-link" style="font-size: 12px;">
+                                View Overview &rarr;
+                            </a>
+                        
+                    </div>
+                </div>
+            </div>
+        
+            <div style="background: var(--bg-surface-subtle); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 16px; display: flex; flex-direction: column; justify-content: space-between;">
+                <div>
+                    <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px;">
+                        
+                            <a href="locations/3/index.html" class="action-link" style="font-size: 15px; font-weight: 700;">
+                                Maintenance Room
+                            </a>
+                        
+                        
+                    </div>
+                    
+                        <p style="font-size: 12.5px; color: var(--text-secondary); margin: 0 0 12px 0;">Facility repairs, tools, and maintenance storage</p>
+                    
+                </div>
+
+                <div>
+                    <div style="display: flex; justify-content: space-between; border-top: 1px solid var(--border-subtle); padding-top: 10px; font-size: 12.5px;">
+                        <span>Items: <strong>4</strong></span>
+                        <span>Total Units: <strong>39</strong></span>
+                    </div>
+                    <div style="margin-top: 8px; display: flex; justify-content: space-between; align-items: center;">
+                        
+                            <span style="color: var(--danger); font-size: 12px; font-weight: 700;">
+                                ⚠️ 2 Low Stock
+                            </span>
+                        
+                        
+                            <a href="locations/3/index.html" class="action-link" style="font-size: 12px;">
+                                View Overview &rarr;
+                            </a>
+                        
+                    </div>
+                </div>
+            </div>
+        
+            <div style="background: var(--bg-surface-subtle); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 16px; display: flex; flex-direction: column; justify-content: space-between;">
+                <div>
+                    <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px;">
+                        
+                            <a href="locations/4/index.html" class="action-link" style="font-size: 15px; font-weight: 700;">
+                                POS Station 01
+                            </a>
+                        
+                        
+                    </div>
+                    
+                        <p style="font-size: 12.5px; color: var(--text-secondary); margin: 0 0 12px 0;">Front entrance primary retail sales register</p>
+                    
+                </div>
+
+                <div>
+                    <div style="display: flex; justify-content: space-between; border-top: 1px solid var(--border-subtle); padding-top: 10px; font-size: 12.5px;">
+                        <span>Items: <strong>3</strong></span>
+                        <span>Total Units: <strong>12</strong></span>
+                    </div>
+                    <div style="margin-top: 8px; display: flex; justify-content: space-between; align-items: center;">
+                        
+                            <span style="color: var(--danger); font-size: 12px; font-weight: 700;">
+                                ⚠️ 3 Low Stock
+                            </span>
+                        
+                        
+                            <a href="locations/4/index.html" class="action-link" style="font-size: 12px;">
+                                View Overview &rarr;
+                            </a>
+                        
+                    </div>
+                </div>
+            </div>
+        
+            <div style="background: var(--bg-surface-subtle); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 16px; display: flex; flex-direction: column; justify-content: space-between;">
+                <div>
+                    <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px;">
+                        
+                            <a href="locations/5/index.html" class="action-link" style="font-size: 15px; font-weight: 700;">
+                                POS Station 02
+                            </a>
+                        
+                        
+                    </div>
+                    
+                        <p style="font-size: 12.5px; color: var(--text-secondary); margin: 0 0 12px 0;">Customer service and express checkout counter</p>
+                    
+                </div>
+
+                <div>
+                    <div style="display: flex; justify-content: space-between; border-top: 1px solid var(--border-subtle); padding-top: 10px; font-size: 12.5px;">
+                        <span>Items: <strong>2</strong></span>
+                        <span>Total Units: <strong>12</strong></span>
+                    </div>
+                    <div style="margin-top: 8px; display: flex; justify-content: space-between; align-items: center;">
+                        
+                            <span style="color: var(--danger); font-size: 12px; font-weight: 700;">
+                                ⚠️ 2 Low Stock
+                            </span>
+                        
+                        
+                            <a href="locations/5/index.html" class="action-link" style="font-size: 12px;">
+                                View Overview &rarr;
+                            </a>
+                        
+                    </div>
+                </div>
+            </div>
+        
+    </div>
+
+    <!-- Location Table Summary -->
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>Location</th>
+                    <th>Facility Type</th>
+                    <th style="text-align: right;">Unique Items</th>
+                    <th style="text-align: right;">Total Units</th>
+                    <th style="text-align: right;">Low-Stock Alerts</th>
+                    <th style="text-align: right;">Action</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                
+                    <tr>
+                        <td>
+                            
+                                <a href="locations/8/index.html" class="action-link">
+                                    <strong>Grocery Sales Floor</strong>
+                                </a>
+                            
+                            
+                        </td>
+                        <td>Standard</td>
+                        <td style="text-align: right;">14</td>
+                        <td style="text-align: right;"><strong>308</strong></td>
+                        <td style="text-align: right;">
+                            
+                                <span class="low-stock" style="font-weight: 700;">3</span>
+                            
+                        </td>
+                        <td style="text-align: right;">
+                            
+                                <a href="locations/8/index.html" class="btn-outline" style="padding: 3px 9px; font-size: 12px;">
+                                    View Details
+                                </a>
+                            
+                        </td>
+                    </tr>
+                
+                    <tr>
+                        <td>
+                            
+                                <a href="locations/7/index.html" class="action-link">
+                                    <strong>Grocery Stockroom</strong>
+                                </a>
+                            
+                            
+                        </td>
+                        <td>Standard</td>
+                        <td style="text-align: right;">11</td>
+                        <td style="text-align: right;"><strong>708</strong></td>
+                        <td style="text-align: right;">
+                            
+                                <span style="color: var(--success); font-weight: 600;">0</span>
+                            
+                        </td>
+                        <td style="text-align: right;">
+                            
+                                <a href="locations/7/index.html" class="btn-outline" style="padding: 3px 9px; font-size: 12px;">
+                                    View Details
+                                </a>
+                            
+                        </td>
+                    </tr>
+                
+                    <tr>
+                        <td>
+                            
+                                <a href="locations/6/index.html" class="action-link">
+                                    <strong>Guest Services Desk</strong>
+                                </a>
+                            
+                            
+                        </td>
+                        <td>Standard</td>
+                        <td style="text-align: right;">2</td>
+                        <td style="text-align: right;"><strong>7</strong></td>
+                        <td style="text-align: right;">
+                            
+                                <span class="low-stock" style="font-weight: 700;">2</span>
+                            
+                        </td>
+                        <td style="text-align: right;">
+                            
+                                <a href="locations/6/index.html" class="btn-outline" style="padding: 3px 9px; font-size: 12px;">
+                                    View Details
+                                </a>
+                            
+                        </td>
+                    </tr>
+                
+                    <tr>
+                        <td>
+                            
+                                <a href="locations/2/index.html" class="action-link">
+                                    <strong>IT Office &amp; Lab</strong>
+                                </a>
+                            
+                            
+                        </td>
+                        <td>Standard</td>
+                        <td style="text-align: right;">4</td>
+                        <td style="text-align: right;"><strong>31</strong></td>
+                        <td style="text-align: right;">
+                            
+                                <span class="low-stock" style="font-weight: 700;">3</span>
+                            
+                        </td>
+                        <td style="text-align: right;">
+                            
+                                <a href="locations/2/index.html" class="btn-outline" style="padding: 3px 9px; font-size: 12px;">
+                                    View Details
+                                </a>
+                            
+                        </td>
+                    </tr>
+                
+                    <tr>
+                        <td>
+                            
+                                <a href="locations/1/index.html" class="action-link">
+                                    <strong>Main Storage Hub</strong>
+                                </a>
+                            
+                            
+                                <span class="badge-central" style="margin-left: 6px;">Central Stockroom</span>
+                            
+                        </td>
+                        <td>Standard</td>
+                        <td style="text-align: right;">8</td>
+                        <td style="text-align: right;"><strong>335</strong></td>
+                        <td style="text-align: right;">
+                            
+                                <span class="low-stock" style="font-weight: 700;">1</span>
+                            
+                        </td>
+                        <td style="text-align: right;">
+                            
+                                <a href="locations/1/index.html" class="btn-outline" style="padding: 3px 9px; font-size: 12px;">
+                                    View Details
+                                </a>
+                            
+                        </td>
+                    </tr>
+                
+                    <tr>
+                        <td>
+                            
+                                <a href="locations/3/index.html" class="action-link">
+                                    <strong>Maintenance Room</strong>
+                                </a>
+                            
+                            
+                        </td>
+                        <td>Standard</td>
+                        <td style="text-align: right;">4</td>
+                        <td style="text-align: right;"><strong>39</strong></td>
+                        <td style="text-align: right;">
+                            
+                                <span class="low-stock" style="font-weight: 700;">2</span>
+                            
+                        </td>
+                        <td style="text-align: right;">
+                            
+                                <a href="locations/3/index.html" class="btn-outline" style="padding: 3px 9px; font-size: 12px;">
+                                    View Details
+                                </a>
+                            
+                        </td>
+                    </tr>
+                
+                    <tr>
+                        <td>
+                            
+                                <a href="locations/4/index.html" class="action-link">
+                                    <strong>POS Station 01</strong>
+                                </a>
+                            
+                            
+                        </td>
+                        <td>Standard</td>
+                        <td style="text-align: right;">3</td>
+                        <td style="text-align: right;"><strong>12</strong></td>
+                        <td style="text-align: right;">
+                            
+                                <span class="low-stock" style="font-weight: 700;">3</span>
+                            
+                        </td>
+                        <td style="text-align: right;">
+                            
+                                <a href="locations/4/index.html" class="btn-outline" style="padding: 3px 9px; font-size: 12px;">
+                                    View Details
+                                </a>
+                            
+                        </td>
+                    </tr>
+                
+                    <tr>
+                        <td>
+                            
+                                <a href="locations/5/index.html" class="action-link">
+                                    <strong>POS Station 02</strong>
+                                </a>
+                            
+                            
+                        </td>
+                        <td>Standard</td>
+                        <td style="text-align: right;">2</td>
+                        <td style="text-align: right;"><strong>12</strong></td>
+                        <td style="text-align: right;">
+                            
+                                <span class="low-stock" style="font-weight: 700;">2</span>
+                            
+                        </td>
+                        <td style="text-align: right;">
+                            
+                                <a href="locations/5/index.html" class="btn-outline" style="padding: 3px 9px; font-size: 12px;">
+                                    View Details
+                                </a>
+                            
+                        </td>
+                    </tr>
+                
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Recent Stock Transactions Panel -->
+<div class="panel">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; flex-wrap: wrap; gap: 8px;">
+        <h2 style="margin: 0;">Recent Stock Transactions</h2>
+        
+            <a href="history/index.html" class="action-link" style="font-size: 13px;">
+                View Full History →
+            </a>
+        
+    </div>
+
+    
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Date &amp; Time</th>
+                        <th>Item</th>
+                        <th>Type</th>
+                        <th>Quantity</th>
+                        <th>Performed By</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    
+                        <tr>
+                            <td>
+                                Dec 24, 2026
+                                <span style="color: var(--text-muted); font-size: 12px; margin-left: 4px;">13:56</span>
+                            </td>
+                            <td>
+                                <a href="inventory/15/index.html" class="action-link">
+                                    Canned Sweet Corn 15 oz
+                                </a>
+                            </td>
+                            <td>
+                                <span class="badge badge-correction">
+                                    Correction (decrease)
+                                </span>
+                            </td>
+                            <td><strong>1</strong> can</td>
+                            <td>demo_administrator</td>
+                        </tr>
+                    
+                        <tr>
+                            <td>
+                                Dec 24, 2026
+                                <span style="color: var(--text-muted); font-size: 12px; margin-left: 4px;">13:56</span>
+                            </td>
+                            <td>
+                                <a href="inventory/2/index.html" class="action-link">
+                                    Cat6 Ethernet Patch Cable 10ft
+                                </a>
+                            </td>
+                            <td>
+                                <span class="badge badge-correction">
+                                    Return
+                                </span>
+                            </td>
+                            <td><strong>2</strong> cable</td>
+                            <td>demo_staff</td>
+                        </tr>
+                    
+                        <tr>
+                            <td>
+                                Dec 24, 2026
+                                <span style="color: var(--text-muted); font-size: 12px; margin-left: 4px;">13:56</span>
+                            </td>
+                            <td>
+                                <a href="inventory/20/index.html" class="action-link">
+                                    Multi-Purpose Copy Paper 20 lb
+                                </a>
+                            </td>
+                            <td>
+                                <span class="badge badge-correction">
+                                    Issue
+                                </span>
+                            </td>
+                            <td><strong>1</strong> case</td>
+                            <td>demo_staff</td>
+                        </tr>
+                    
+                        <tr>
+                            <td>
+                                Dec 24, 2026
+                                <span style="color: var(--text-muted); font-size: 12px; margin-left: 4px;">13:56</span>
+                            </td>
+                            <td>
+                                <a href="inventory/1/index.html" class="action-link">
+                                    Thermal Receipt Paper (3 1/8&quot;)
+                                </a>
+                            </td>
+                            <td>
+                                <span class="badge badge-correction">
+                                    Transfer
+                                </span>
+                            </td>
+                            <td><strong>4</strong> roll</td>
+                            <td>demo_staff</td>
+                        </tr>
+                    
+                        <tr>
+                            <td>
+                                Dec 24, 2026
+                                <span style="color: var(--text-muted); font-size: 12px; margin-left: 4px;">13:56</span>
+                            </td>
+                            <td>
+                                <a href="inventory/26/index.html" class="action-link">
+                                    LED Light Bulb 60W Equivalent (4-Pack)
+                                </a>
+                            </td>
+                            <td>
+                                <span class="badge badge-correction">
+                                    Receive
+                                </span>
+                            </td>
+                            <td><strong>12</strong> pack</td>
+                            <td>demo_staff</td>
+                        </tr>
+                    
+                        <tr>
+                            <td>
+                                Dec 24, 2026
+                                <span style="color: var(--text-muted); font-size: 12px; margin-left: 4px;">13:56</span>
+                            </td>
+                            <td>
+                                <a href="inventory/25/index.html" class="action-link">
+                                    AA Alkaline Batteries (24-Pack)
+                                </a>
+                            </td>
+                            <td>
+                                <span class="badge badge-correction">
+                                    Receive
+                                </span>
+                            </td>
+                            <td><strong>2</strong> pack</td>
+                            <td>demo_staff</td>
+                        </tr>
+                    
+                        <tr>
+                            <td>
+                                Dec 24, 2026
+                                <span style="color: var(--text-muted); font-size: 12px; margin-left: 4px;">13:56</span>
+                            </td>
+                            <td>
+                                <a href="inventory/25/index.html" class="action-link">
+                                    AA Alkaline Batteries (24-Pack)
+                                </a>
+                            </td>
+                            <td>
+                                <span class="badge badge-correction">
+                                    Receive
+                                </span>
+                            </td>
+                            <td><strong>15</strong> pack</td>
+                            <td>demo_staff</td>
+                        </tr>
+                    
+                        <tr>
+                            <td>
+                                Dec 24, 2026
+                                <span style="color: var(--text-muted); font-size: 12px; margin-left: 4px;">13:56</span>
+                            </td>
+                            <td>
+                                <a href="inventory/24/index.html" class="action-link">
+                                    Hospital-Grade Surface Disinfectant 32 oz
+                                </a>
+                            </td>
+                            <td>
+                                <span class="badge badge-correction">
+                                    Receive
+                                </span>
+                            </td>
+                            <td><strong>8</strong> bottle</td>
+                            <td>demo_staff</td>
+                        </tr>
+                    
+                        <tr>
+                            <td>
+                                Dec 24, 2026
+                                <span style="color: var(--text-muted); font-size: 12px; margin-left: 4px;">13:56</span>
+                            </td>
+                            <td>
+                                <a href="inventory/24/index.html" class="action-link">
+                                    Hospital-Grade Surface Disinfectant 32 oz
+                                </a>
+                            </td>
+                            <td>
+                                <span class="badge badge-correction">
+                                    Receive
+                                </span>
+                            </td>
+                            <td><strong>36</strong> bottle</td>
+                            <td>demo_staff</td>
+                        </tr>
+                    
+                        <tr>
+                            <td>
+                                Dec 24, 2026
+                                <span style="color: var(--text-muted); font-size: 12px; margin-left: 4px;">13:56</span>
+                            </td>
+                            <td>
+                                <a href="inventory/23/index.html" class="action-link">
+                                    Heavy Duty Trash Liners 55 Gallon
+                                </a>
+                            </td>
+                            <td>
+                                <span class="badge badge-correction">
+                                    Receive
+                                </span>
+                            </td>
+                            <td><strong>4</strong> box</td>
+                            <td>demo_staff</td>
+                        </tr>
+                    
+                </tbody>
+            </table>
+        </div>
+    
+</div>
+
+
+
+</main>
+
+<script src="../assets/2e6624669be7.js"></script>
+
+<script src="../assets/ecfc09f7edc7.js"></script>
+
+<!-- Interactive Role-Based Onboarding Tutorial Modal -->
+<link rel="stylesheet" href="../assets/c859d2b6ce7e.css">
+
+<div id="tutorial-modal-overlay" class="tutorial-overlay" style="display: none;" role="region" aria-label="Interactive Onboarding Guide" aria-labelledby="tut-title">
+    <div id="tutorial-card-el" class="tutorial-card">
+        <div class="tutorial-header">
+            <div class="tutorial-header-left">
+                <span id="tut-badge" class="tutorial-badge">Overview</span>
+                <span class="tutorial-step-counter">
+                    Step <span id="tut-curr">1</span> of <span id="tut-total">9</span>
+                </span>
+            </div>
+            <div class="tutorial-header-actions">
+                <button id="tut-btn-min" type="button" class="btn-tutorial-icon" title="Minimize or expand guide" aria-label="Minimize or expand guide">
+                    &minus;
+                </button>
+                <button id="tut-btn-close-x" type="button" class="btn-tutorial-icon" title="Close tutorial" aria-label="Close tutorial">
+                    &times;
+                </button>
+            </div>
+        </div>
+
+        <div class="tutorial-progress-track">
+            <div id="tut-progress-fill" class="tutorial-progress-fill" style="width: 10%;"></div>
+        </div>
+
+        <div class="tutorial-body">
+            <h2 id="tut-title" class="tutorial-title">Welcome to Inventory Tracker</h2>
+            <p id="tut-desc" class="tutorial-desc">
+                Welcome to the inventory system walkthrough.
+            </p>
+            <div id="tut-tip-box" class="tutorial-tip-box">
+                <span class="tutorial-tip-icon" aria-hidden="true">💡</span>
+                <span id="tut-tip-text">Tip text goes here.</span>
+            </div>
+        </div>
+
+        <div class="tutorial-footer">
+            <button id="tut-btn-skip" type="button" class="btn-tutorial-skip">
+                Skip
+            </button>
+            <div class="tutorial-nav-group">
+                <button id="tut-btn-prev" type="button" class="btn-tutorial-prev" disabled>
+                    &larr; Prev
+                </button>
+                <button id="tut-btn-next" type="button" class="btn-tutorial-next">
+                    Next &rarr;
+                </button>
+                <button id="tut-btn-finish" type="button" class="btn-tutorial-finish" style="display: none;">
+                    Finish &rarr;
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="../assets/c492b9af494e.js"></script>
+
+<script src="../assets/e3eee844742a.js"></script>
+</body>
+</html>

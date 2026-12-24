@@ -29,11 +29,13 @@ DATASETS = {
     "office_supplies": "office-supplies",
     "empty": "empty",
 }
+# Role -> folder name. Administrator is the default, so it sits at the top.
+ROLES = {"administrator": "", "staff": "staff", "viewer": "viewer"}
 SKIP = re.compile(r"/(switch-role|reset|export|tutorial|import/csv/template)/")
 
-# Stands in for the server: keeps tutorial progress in the browser and explains
-# that nothing can be saved.
-SHIM = """(function () {
+# Stands in for the server: switches roles, searches and sorts in the browser,
+# and accepts forms without saving them.
+SHIM = r"""(function () {
     var demo = window.STATIC_DEMO;
 
     function notice(text) {
@@ -50,7 +52,7 @@ SHIM = """(function () {
         box.textContent = text;
         box.hidden = false;
         clearTimeout(box.timer);
-        box.timer = setTimeout(function () { box.hidden = true; }, 3500);
+        box.timer = setTimeout(function () { box.hidden = true; }, 4500);
     }
 
     var realFetch = window.fetch;
@@ -72,23 +74,117 @@ SHIM = """(function () {
         return Promise.resolve(new Response(JSON.stringify(reply)));
     };
 
-    var message = "This is a read-only preview, so nothing is saved.";
+    // Bring the rows from the other saved pages of a list onto this one.
+    async function loadAllRows(body) {
+        for (var n = 2; ; n++) {
+            var address = new URL("page-" + n + "/index.html", location.href.split("?")[0]);
+            try {
+                var response = await realFetch(address);
+                if (!response.ok) return;
+                var page = new DOMParser().parseFromString(await response.text(), "text/html");
+                page.querySelectorAll("main table tbody tr").forEach(function (row) {
+                    row.querySelectorAll("a[href]").forEach(function (link) {
+                        var href = link.getAttribute("href");
+                        if (href !== "#") link.setAttribute("href", new URL(href, address).href);
+                    });
+                    body.appendChild(document.importNode(row, true));
+                });
+            } catch (error) {
+                return;
+            }
+        }
+    }
+
+    function text(element) {
+        return element.textContent.replace(/\s+/g, " ").trim().toLowerCase();
+    }
+
+    // Apply the search, filters and sort order in the address bar to the table.
+    async function applyQuery() {
+        var query = new URLSearchParams(location.search);
+        if (![...query.values()].some(Boolean)) return;
+
+        var skipped = [];
+        var form = document.querySelector("main form[method=get]");
+        if (form) {
+            [...form.elements].forEach(function (field) {
+                if (!field.name || !query.has(field.name)) return;
+                if (field.type === "checkbox") field.checked = true;
+                else field.value = query.get(field.name);
+            });
+        }
+
+        var body = document.querySelector("main table tbody");
+        if (!body) return notice("Filtering this page needs the full app.");
+        await loadAllRows(body);
+        var rows = [...body.rows];
+
+        query.forEach(function (value, name) {
+            if (!value || name === "sort" || name === "dir" || name === "page") return;
+            var field = form && form.elements[name];
+            var wanted = null;
+            if (field && field.tagName === "SELECT" && field.selectedIndex >= 0) {
+                wanted = text(field.options[field.selectedIndex]).split(" (")[0];
+                if (!rows.some(function (row) { return text(row).includes(wanted); })) wanted = null;
+            } else if (field && (field.type === "text" || field.type === "search")) {
+                wanted = value.trim().toLowerCase();
+            }
+            if (wanted === null) return skipped.push(name.replace(/_/g, " "));
+            rows = rows.filter(function (row) {
+                var match = text(row).includes(wanted);
+                if (!match) row.remove();
+                return match;
+            });
+        });
+
+        var column = -1;
+        document.querySelectorAll("main table th a[href]").forEach(function (link) {
+            var target = new URLSearchParams(link.getAttribute("href").split("?")[1] || "");
+            if (!query.get("sort") || target.get("sort") !== query.get("sort")) return;
+            column = link.closest("th").cellIndex;
+            target.set("dir", query.get("dir") === "desc" ? "asc" : "desc");
+            link.setAttribute("href", "?" + target.toString());
+        });
+        if (column >= 0) {
+            var direction = query.get("dir") === "desc" ? -1 : 1;
+            rows.filter(function (row) { return row.cells[column]; }).sort(function (a, b) {
+                return direction * text(a.cells[column]).localeCompare(text(b.cells[column]), undefined, { numeric: true });
+            }).forEach(function (row) { body.appendChild(row); });
+        }
+
+        document.querySelectorAll("main a[href*='page-']").forEach(function (link) {
+            if (!body.contains(link)) link.hidden = true;
+        });
+        if (skipped.length) notice("This preview cannot filter by " + skipped.join(", ") + ".");
+        else if (!rows.length) notice("No matching records.");
+    }
+
+    document.addEventListener("DOMContentLoaded", applyQuery);
 
     document.addEventListener("submit", function (event) {
+        if (event.defaultPrevented) return;  // A confirmation popup was cancelled.
         event.preventDefault();
-        event.stopPropagation();
-        var template = event.target.querySelector("input[name=template]");
-        if (template) {
-            window.location.href = demo.root + demo.datasets[template.value] + "/index.html";
+        var form = event.target;
+        var role = event.submitter && event.submitter.name === "role" ? event.submitter.value : null;
+        var template = form.querySelector("input[name=template]");
+        if (role) {
+            sessionStorage.removeItem("tutorialStatus");
+            sessionStorage.removeItem("tutorialStep");
+            location.href = demo.roles[role];
+        } else if (template) {
+            location.href = demo.datasets[template.value];
+        } else if (form.getAttribute("method").toLowerCase() === "get") {
+            location.search = new URLSearchParams(new FormData(form)).toString();
         } else {
-            notice(message);
+            form.reset();
+            notice("Submitted. This is a preview, so nothing was saved.");
         }
-    }, true);
+    });
 
     document.addEventListener("click", function (event) {
         if (event.target.closest("[data-preview]")) {
             event.preventDefault();
-            notice(message);
+            notice("This needs the full app.");
         }
     });
 })();
@@ -145,11 +241,23 @@ class Command(BaseCommand):
                 (output / "assets").mkdir()
                 (output / "assets" / "static-demo.js").write_text(SHIM, encoding="utf-8")
 
-                for template, folder in DATASETS.items():
-                    connections.close_all()
-                    shutil.copy2(temp / "sample.sqlite3", temp / "demo.sqlite3")
-                    count = self.build(template, folder, output)
-                    self.stdout.write(f"{folder or 'original demo'}: {count} pages")
+                sites = {}
+                for role, role_folder in ROLES.items():
+                    for template, folder in DATASETS.items():
+                        connections.close_all()
+                        shutil.copy2(temp / "sample.sqlite3", temp / "demo.sqlite3")
+                        base = posixpath.join(role_folder, folder).rstrip("/")
+                        sites[role, template] = (base, *self.render(role, template))
+                        self.stdout.write(f"{base or 'top level'}: {len(sites[role, template][1])} pages")
+
+                for (role, template), (base, pages, tutorial) in sites.items():
+                    for url, body in pages.items():
+                        path = posixpath.join(base, file_for(url))
+                        destination = output / path
+                        destination.parent.mkdir(parents=True, exist_ok=True)
+                        destination.write_text(
+                            self.rewrite(body, url, role, template, sites, path, output), encoding="utf-8"
+                        )
             finally:
                 connections.close_all()
                 for alias, name in original.items():
@@ -157,12 +265,14 @@ class Command(BaseCommand):
 
         self.stdout.write(self.style.SUCCESS(f"Static demo built in {output}"))
 
-    def build(self, template, folder, output):
+    def render(self, role, template):
         client = Client()
         client.get("/demo/")
         if template:
             client.post("/demo/starter-templates/", {"template": template})
             client.get("/demo/")  # Consume the success message.
+        client.post("/demo/switch-role/", {"role": role})
+        client.get("/demo/")
         tutorial = client.get("/demo/tutorial/status/").json()
 
         queue, pages = ["/demo/", "/demo/starter-templates/"], {}
@@ -183,17 +293,12 @@ class Command(BaseCommand):
                     seen.add(target)
                     queue.append(target)
 
-        for url, body in pages.items():
-            path = posixpath.join(folder, file_for(url))
-            here = posixpath.dirname(path) or "."
-            destination = output / path
-            destination.parent.mkdir(parents=True, exist_ok=True)
-            destination.write_text(
-                self.rewrite(body, url, pages, folder, here, output, tutorial), encoding="utf-8"
-            )
-        return len(pages)
+        return pages, tutorial
 
-    def rewrite(self, body, url, pages, folder, here, output, tutorial):
+    def rewrite(self, body, url, role, template, sites, path, output):
+        base, pages, tutorial = sites[role, template]
+        here = posixpath.dirname(path) or "."
+
         def relative(path):
             return posixpath.relpath(path, here)
 
@@ -204,10 +309,19 @@ class Command(BaseCommand):
             target, _, anchor = urljoin(url, value).partition("#")
             if urlsplit(target).path == "/demo/reset/":
                 return f'{attribute}="{relative("index.html")}"'
+            query = urlsplit(target).query
+            if query and not re.fullmatch(r"page=[0-9]+", query):
+                # Searching and sorting happen in the browser, on the unfiltered page.
+                plain = target.split("?")[0]
+                if value.startswith("?") and re.search(r"page-[0-9]+/", path):
+                    return match.group(0)
+                if plain in pages:
+                    found = relative(posixpath.join(base, file_for(plain)))
+                    return f'{attribute}="{found}?{html.escape(query)}"'
             if target in pages:
                 suffix = f"#{anchor}" if anchor else ""
-                return f'{attribute}="{relative(posixpath.join(folder, file_for(target)))}{suffix}"'
-            return f'{attribute}="#" data-preview'
+                return f'{attribute}="{relative(posixpath.join(base, file_for(target)))}{suffix}"'
+            return f'action="#"' if attribute == "action" else f'{attribute}="#" data-preview'
 
         def asset(match):
             tag, code = match.group(1), match.group(2)
@@ -219,13 +333,19 @@ class Command(BaseCommand):
             return f'<script src="{relative("assets/" + name)}"></script>'
 
         body = re.sub(r'<input type="hidden" name="csrfmiddlewaretoken"[^>]*>', "", body)
-        body = re.sub(r'\s(?:onsubmit)="[^"]*"', "", body)
         body = re.sub(r"<(style|script)>(.*?)</\1>", asset, body, flags=re.S)
         body = re.sub(r'\b(href|action)="([^"]*)"', link, body)
 
+        def counterpart(other_role):
+            other_base, other_pages, _ = sites[other_role, template]
+            target = url if url in other_pages else "/demo/"
+            return relative(posixpath.join(other_base, file_for(target)))
+
         config = json.dumps({
-            "root": relative(".") + "/",
-            "datasets": {key: name for key, name in DATASETS.items() if key},
+            "roles": {name: counterpart(name) for name in ROLES},
+            "datasets": {
+                key: relative(posixpath.join(sites[role, key][0], "index.html")) for key in DATASETS if key
+            },
             "tutorial": tutorial,
         }).replace("<", "\\u003c")
         head = (
